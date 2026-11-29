@@ -2,12 +2,12 @@ CXX = g++
 CXXFLAGS = -std=c++20 -O3 -Wall -Wextra
 
 TARGET = model
-SRC = model.cpp
+SRCS = model.cpp cell.cpp grid.cpp
 
 all: $(TARGET)
 
-$(TARGET): $(SRC)
-	$(CXX) $(CXXFLAGS) $(SRC) -o $(TARGET)
+$(TARGET): $(SRCS)
+	$(CXX) $(CXXFLAGS) $(SRCS) -o $(TARGET)
 
 clean:
 	rm -f $(TARGET)
