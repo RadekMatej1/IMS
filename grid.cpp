@@ -1,4 +1,4 @@
-#include "grid.h"
+#include "grid.hpp"
 
 Grid::Grid(uint rows, uint cols, const Cell &default_cell)
     : rows(rows), cols(cols), cells(rows * cols, default_cell) {}

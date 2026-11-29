@@ -1,7 +1,7 @@
 #pragma once
 #include <vector>
 #include <sys/types.h>
-#include "cell.h"
+#include "cell.hpp"
 
 class Grid {
 private:

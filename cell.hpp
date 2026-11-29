@@ -1,11 +1,6 @@
 #pragma once
-#include <algorithm>
+#include "type.hpp"
 #include <iostream>
-#include <cmath>
-#include <cstdlib>
-#include <stdexcept>
-#include <string>
-#include "type.h"
 
 class Grid;
 
@@ -26,8 +21,8 @@ private:
   /* Calculate new saturation of the soil and water column height for the cell
    * @param cfg - pointer to the configuration
    */
-  void apply_infiltration(const config_t &cfg);
-    
+  void apply_infiltration(config_t &cfg);
+
   /* Calculates new flow
    * @param neighbour - pointer to neighbouring cell to calculate the flow
    * @param north - set to true, the neighbouring cell is above this cell, else
@@ -35,8 +30,10 @@ private:
    * @param cfg - pointer to the configuration
    * @returns double value of the flow, store in north_flow_rate/east_flow_rate
    */
-  double calculate_flow(Cell *neighbour, bool north, const config_t *cfg);
-    
+  double calculate_flow(Cell *neighbour, bool north, config_t *cfg);
+
+  double concentration(config_t *cfg);
+
 public:
   // Constructor for the Cell, height, bedrock height and granularity must be
   // set when creating, others are 0
@@ -48,9 +45,7 @@ public:
    * absortion
    * @param cfg - pointer to the configuration
    */
-  void rain_step(const config_t &cfg);
+  void rain_step(config_t &cfg);
 
-  void water_flow_step(Grid& curr_grid, Grid& next_state_grid, uint row, uint col, const Cell& default_tile);
+  static void water_flow_step(Grid &curr_grid, Grid &next_state_grid, config_t *cfg);
 };
-
-
