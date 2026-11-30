@@ -5,7 +5,7 @@ struct config_t {
   double dt;                     // Delta time [s]
   double gravity = 9.81;         // Gravity acceleration constant
   double water_density = 1000.0; // Density of water
-  double h_min = 0.001;          // Minimum height of water
+  double h_min = 1e-5;          // Minimum height of water
   double q_min = 1e-7;           // How low can the water flow go
   double rain_intensity;         // Intensity of the rain [m/s]
 };

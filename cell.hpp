@@ -46,6 +46,10 @@ public:
    * @param cfg - pointer to the configuration
    */
   void rain_step(config_t &cfg);
+  
+  void set_soil_saturation(double saturation);
+
+  double get_saturation();
 
   static void water_flow_step(Grid &curr_grid, Grid &next_state_grid, config_t *cfg);
 };

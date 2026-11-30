@@ -88,6 +88,10 @@ void Cell::rain_step(config_t &cfg) {
   apply_infiltration(cfg);
 }
 
+void Cell::set_soil_saturation(double saturation) { soil_saturation = saturation; }
+
+double Cell::get_saturation() { return soil_saturation; }
+
 void Cell::water_flow_step(Grid &curr_grid, Grid &next_state_grid,
                            config_t *cfg) {
   uint rows = curr_grid.get_rows();
@@ -110,7 +114,7 @@ void Cell::water_flow_step(Grid &curr_grid, Grid &next_state_grid,
       double q_north = next_state_grid(row, col).north_flow_rate;
       double q_east = next_state_grid(row, col).east_flow_rate;
       double q_west =
-          (col > 0) ? next_state_grid(row, col - 1).north_flow_rate : 0.0;
+          (col > 0) ? next_state_grid(row, col - 1).east_flow_rate : 0.0;
       double q_south = (row + 1 < rows)
                            ? next_state_grid(row + 1, col).north_flow_rate
                            : 0.0;
@@ -125,10 +129,10 @@ void Cell::water_flow_step(Grid &curr_grid, Grid &next_state_grid,
           next_state_grid(row, col).east_flow_rate *= scale;
         if (q_north > 0.0)
           next_state_grid(row, col).north_flow_rate *= scale;
-        if (q_west > 0.0)
+        if (q_west < 0.0)
           next_state_grid(row, col - 1).east_flow_rate *= scale;
-        if (q_south > 0.0)
-          next_state_grid(row + 1, col).east_flow_rate *= scale;
+        if (q_south < 0.0)
+          next_state_grid(row + 1, col).north_flow_rate *= scale;
       }
     }
   }
@@ -139,7 +143,7 @@ void Cell::water_flow_step(Grid &curr_grid, Grid &next_state_grid,
       double q_north = next_state_grid(row, col).north_flow_rate;
       double q_east = next_state_grid(row, col).east_flow_rate;
       double q_west =
-          (col > 0) ? next_state_grid(row, col - 1).north_flow_rate : 0.0;
+          (col > 0) ? next_state_grid(row, col - 1).east_flow_rate : 0.0;
       double q_south = (row + 1 < rows)
                            ? next_state_grid(row + 1, col).north_flow_rate
                            : 0.0;
