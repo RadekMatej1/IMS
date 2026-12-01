@@ -1,0 +1,9 @@
+# Short torrential storm: 40 mm in 30 min, peak 150 mm/h after 10 min.
+# Same total depth as long_4h.csv, for the "torrential vs long rain" experiment.
+t_start_min,t_end_min,intensity_mm_h
+0,5,30
+5,10,70
+10,15,150
+15,20,120
+20,25,60
+25,30,50

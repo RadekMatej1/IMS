@@ -1,0 +1,6 @@
+# Two bursts of 20 mm each with a 30 min break: the second burst falls on
+# soil and terrain already wetted (and later eroded) by the first.
+# Gaps between intervals mean no rain.
+t_start_min,t_end_min,intensity_mm_h
+0,15,80
+45,60,80

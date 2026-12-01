@@ -1,0 +1,4 @@
+# Long steady rain: 40 mm in 4 h (10 mm/h).
+# Same total depth as torrential_30min.csv.
+t_start_min,t_end_min,intensity_mm_h
+0,240,10
