@@ -10,6 +10,10 @@ private:
   double water_col_height; // Height of water column on the cell in meters
   double soil_saturation;  // Relative saturation of the soil in range 0-1 where
                            // 0 is dry soil
+  double theta_initial;    // Volumetric water content when the storm started
+                           // [-] = initial saturation * porosity (Green-Ampt)
+  double infiltrated_total; // F: depth of water soaked in since the storm
+                            // started [m] (Green-Ampt)
   double sediment_mass;    // Mass of the sediment in the water column
   double north_flow_rate;  // Flow rate on the north (top) of the cell, positive
                            // num indicates flow to the north ↑
@@ -39,20 +43,38 @@ private:
 
 public:
   // Constructor for the Cell, height, bedrock height and granularity must be
-  // set when creating, others are 0
-  Cell(double initial_height, double initial_bedrock, const soil_t *type);
+  // set when creating, others are 0. drain = true makes it a drain cell
+  Cell(double initial_height, double initial_bedrock, const soil_t *type,
+       bool drain = false);
 
   void get_water_col() { std::cout << water_col_height << "\n"; }
+
+  bool is_drain_cell() const { return is_drain; }
+
+  /* If this is a drain cell, adds its water [m3] and sediment [kg] to the
+   * counters and empties it. Does nothing for normal cells
+   */
+  void empty_drain(double &water_out_m3, double &sediment_out_kg,
+                   const config_t *cfg);
 
   /* Adds water that rained, calculates new saturation and accounts for water
    * absortion
    * @param cfg - pointer to the configuration
    */
   void rain_step(config_t &cfg);
-  
-  void set_soil_saturation(double saturation);
+
+  /* Sets the soil wetness at the start of a storm: saturation (0-1), the
+   * Green-Ampt initial water content, and resets the infiltrated depth F to 0
+   */
+  void start_storm(double initial_saturation);
 
   double get_saturation();
 
+  double get_infiltrated() const { return infiltrated_total; }
+
+  /* Computes the next state of the whole grid: copies every cell from
+   * curr_grid to next_state_grid, then writes the new flows, water depth and
+   * sediment into next_state_grid
+   */
   static void water_flow_step(Grid &curr_grid, Grid &next_state_grid, config_t *cfg);
 };

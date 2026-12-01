@@ -11,6 +11,7 @@ int main() {
   soils["grass"] = {0.45, 0.030, 0.0001, 1.0e-5, 0.15, 1.5, 0.005};
 
   Cell default_tile(100.0, 95.0, &soils.at("grass"));
+  double initial_saturation = 0.0; // soil wetness when the storm starts (0-1)
   Grid current(200, 200, default_tile);
   for (uint i = 0; i < current.get_rows(); i++) {
     for (uint j = 0; j < current.get_cols(); j++) {
@@ -18,6 +19,7 @@ int main() {
       // Bottom row = drains (open downslope edge), other edges stay closed
       bool drain = (i == current.get_rows() - 1);
       current(i, j) = Cell(z, z - 5.0, &soils.at("grass"), drain);
+      current(i, j).start_storm(initial_saturation);
     }
   }
   Grid next = current;
@@ -27,7 +29,6 @@ int main() {
     for (uint i = 0; i < current.get_rows(); i++) {
       for (uint j = 0; j < current.get_cols(); j++) {
         current(i, j).rain_step(cfg);
-        next(i, j).set_soil_saturation(current(i, j).get_saturation());
       }
     }
     Cell::water_flow_step(current, next, &cfg);

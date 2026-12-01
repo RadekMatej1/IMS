@@ -14,17 +14,24 @@ void Cell::apply_infiltration(config_t &cfg) {
     return;
   }
 
-  double theta_e = soil_type->porosity;
+  double theta_s = soil_type->porosity; // water content of saturated soil
   double max_storage =
-      theta_e * soil_thickness; // How much water can the cell absorb
+      theta_s * soil_thickness; // How much water can the cell absorb
 
-  constexpr double F_MIN = 1e-3; // How much water is in soil at the begining
-  double F = std::max(F_MIN, soil_saturation * max_storage);
+  // Green-Ampt: f = K_s * (1 + (psi + h) * delta_theta / F)
+  // delta_theta = pore space that was still free when the storm started
+  // F = depth soaked in since the storm started (floor avoids division by 0)
+  constexpr double F_MIN = 1e-3;
+  double delta_theta = theta_s - theta_initial;
+  double F = std::max(F_MIN, infiltrated_total);
 
-  // Potencional velocity of the soil to absorb water (Green-Ampta)
+  // Potencional velocity of the soil to absorb water (Green-Ampt)
   double f_potential =
-      soil_type->K_s *
-      (1.0 + ((soil_type->suction_psi + water_col_height) * theta_e) / F);
+      (delta_theta > 0.0)
+          ? soil_type->K_s *
+                (1.0 + ((soil_type->suction_psi + water_col_height) *
+                        delta_theta) / F)
+          : soil_type->K_s; // soil was already saturated at the start
 
   // How fast the bedrock drains the water from the soil
   double deep_drainage = 0.0;
@@ -35,11 +42,12 @@ void Cell::apply_infiltration(config_t &cfg) {
   double f_actual = std::min({f_potential, water_avail_rate, pore_space_rate});
   f_actual = std::max(0.0, f_actual);
 
-  // New water column height and soil saturation
+  // New water column height, soaked-in depth and soil saturation
   water_col_height = std::max(0.0, water_col_height - f_actual * dt);
+  infiltrated_total += f_actual * dt;
 
-  double delta_theta = ((f_actual - deep_drainage) * dt) / max_storage;
-  soil_saturation = std::clamp(soil_saturation + delta_theta, 0.0, 1.0);
+  double saturation_change = ((f_actual - deep_drainage) * dt) / max_storage;
+  soil_saturation = std::clamp(soil_saturation + saturation_change, 0.0, 1.0);
 }
 
 double Cell::calculate_flow(Cell *neighbour, bool north, config_t *cfg) {
@@ -77,7 +85,8 @@ double Cell::concentration(config_t *cfg) {
 Cell::Cell(double initial_height, double initial_bedrock, const soil_t *type,
            bool drain)
     : height(initial_height), water_col_height(0.0), soil_saturation(0.0),
-      sediment_mass(0.0), north_flow_rate(0.0), east_flow_rate(0.0),
+      theta_initial(0.0), infiltrated_total(0.0), sediment_mass(0.0),
+      north_flow_rate(0.0), east_flow_rate(0.0),
       bedrock_height(initial_bedrock), soil_type(type), is_drain(drain) {
   if (!soil_type) {
     throw std::invalid_argument("Cell soil type pointer is null");
@@ -104,7 +113,12 @@ void Cell::rain_step(config_t &cfg) {
   apply_infiltration(cfg);
 }
 
-void Cell::set_soil_saturation(double saturation) { soil_saturation = saturation; }
+void Cell::start_storm(double initial_saturation) {
+  soil_saturation = std::clamp(initial_saturation, 0.0, 1.0);
+  theta_initial = soil_saturation * soil_type->porosity;
+  infiltrated_total = 0.0;
+}
+
 
 double Cell::get_saturation() { return soil_saturation; }
 
@@ -112,6 +126,14 @@ void Cell::water_flow_step(Grid &curr_grid, Grid &next_state_grid,
                            config_t *cfg) {
   uint rows = curr_grid.get_rows();
   uint cols = curr_grid.get_cols();
+  // Start next as a full copy of the current state. The loops below overwrite
+  // only flows, water and sediment; everything else (saturation, F, height,
+  // drain flag, ...) is carried over, so nothing is lost at the grid swap
+  for (uint row = 0; row < rows; row++) {
+    for (uint col = 0; col < cols; col++) {
+      next_state_grid(row, col) = curr_grid(row, col);
+    }
+  }
   // Calculate new flow for each cell
   for (uint row = 0; row < rows; row++) {
     for (uint col = 0; col < cols; col++) {
