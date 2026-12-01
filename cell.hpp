@@ -17,6 +17,9 @@ private:
                          // num indicates flow to the east ->
   double bedrock_height; // The height above sea level of the bedrock
   const soil_t *soil_type; // Type of soil of the cell (asphalt, grass etc.)
+  bool is_drain;           // Drain cell: water and sediment flowing into it leave
+                           // the model (counted by empty_drain, then removed).
+                           // Gets no rain. Set from drain_cell.asc (1 = drain)
 
   /* Calculate new saturation of the soil and water column height for the cell
    * @param cfg - pointer to the configuration

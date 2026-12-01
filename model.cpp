@@ -15,10 +15,14 @@ int main() {
   for (uint i = 0; i < current.get_rows(); i++) {
     for (uint j = 0; j < current.get_cols(); j++) {
       double z = 100.0 - 0.5 * i; // spád 0.5 m na každou buňku (5% sklon)
-      current(i, j) = Cell(z, z - 5.0, &soils.at("grass"));
+      // Bottom row = drains (open downslope edge), other edges stay closed
+      bool drain = (i == current.get_rows() - 1);
+      current(i, j) = Cell(z, z - 5.0, &soils.at("grass"), drain);
     }
   }
   Grid next = current;
+  double water_out_m3 = 0.0;    // total water that left through drains
+  double sediment_out_kg = 0.0; // total sediment that left through drains
   for (int step = 0; step < 300; step++) {
     for (uint i = 0; i < current.get_rows(); i++) {
       for (uint j = 0; j < current.get_cols(); j++) {
@@ -28,16 +32,26 @@ int main() {
     }
     Cell::water_flow_step(current, next, &cfg);
 
+    // Collect and remove what flowed into drains (new state is in next)
+    for (uint i = 0; i < next.get_rows(); i++) {
+      for (uint j = 0; j < next.get_cols(); j++) {
+        next(i, j).empty_drain(water_out_m3, sediment_out_kg, &cfg);
+      }
+    }
+
     if (step >= 180 && step % 20 == 0) {
       std::cout << "Step " << step << " | top (0,100): ";
       next(0, 100).get_water_col();
       std::cout << " | mid (100,100): ";
       next(100, 100).get_water_col();
-      std::cout << " | bot (199,100): ";
-      next(199, 100).get_water_col();
+      std::cout << " | bot (198,100): "; // 199 is now a drain (always 0)
+      next(198, 100).get_water_col();
+      std::cout << " | water out [m3]: " << water_out_m3 << "\n";
     }
     std::swap(current, next);
   }
 
+  std::cout << "Total water out: " << water_out_m3
+            << " m3, sediment out: " << sediment_out_kg << " kg\n";
   return 0;
 }

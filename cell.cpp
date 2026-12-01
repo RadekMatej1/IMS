@@ -61,7 +61,7 @@ double Cell::calculate_flow(Cell *neighbour, bool north, config_t *cfg) {
                                (height_dif / cfg->cell_size));
     double denominator =
         1.0 + (cfg->gravity * h_flow * cfg->dt * std::pow(rough_mean, 2.0) *
-               (std::abs(flow) / h_flow));
+               (std::abs(flow) / std::pow(h_flow, 10.0/3.0)));
     return numerator / denominator;
   }
   return 0.0;
@@ -74,16 +74,32 @@ double Cell::concentration(config_t *cfg) {
   return 0.0;
 }
 
-Cell::Cell(double initial_height, double initial_bedrock, const soil_t *type)
+Cell::Cell(double initial_height, double initial_bedrock, const soil_t *type,
+           bool drain)
     : height(initial_height), water_col_height(0.0), soil_saturation(0.0),
       sediment_mass(0.0), north_flow_rate(0.0), east_flow_rate(0.0),
-      bedrock_height(initial_bedrock), soil_type(type) {
+      bedrock_height(initial_bedrock), soil_type(type), is_drain(drain) {
   if (!soil_type) {
     throw std::invalid_argument("Cell soil type pointer is null");
   }
 }
 
+void Cell::empty_drain(double &water_out_m3, double &sediment_out_kg,
+                       const config_t *cfg) {
+  if (!is_drain) {
+    return;
+  }
+  water_out_m3 += water_col_height * cfg->cell_size * cfg->cell_size;
+  sediment_out_kg += sediment_mass;
+  water_col_height = 0.0;
+  sediment_mass = 0.0;
+}
+
 void Cell::rain_step(config_t &cfg) {
+  // Rain on a drain would be counted as outflow, so drains get none
+  if (is_drain) {
+    return;
+  }
   water_col_height += cfg.rain_intensity * cfg.dt;
   apply_infiltration(cfg);
 }
