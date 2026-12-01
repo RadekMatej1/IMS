@@ -49,6 +49,8 @@ public:
 
   void get_water_col() { std::cout << water_col_height << "\n"; }
 
+  double get_water() const { return water_col_height; } // [m]
+
   bool is_drain_cell() const { return is_drain; }
 
   /* If this is a drain cell, adds its water [m3] and sediment [kg] to the
