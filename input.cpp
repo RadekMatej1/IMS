@@ -137,6 +137,7 @@ raster_t read_asc(const std::string &path) {
   std::ifstream in = open_file(path);
   raster_t r;
   bool have_rows = false, have_cols = false, have_size = false;
+  bool center = false; // position given as xllcenter/yllcenter
 
   // Header: "key value" pairs until the first number
   std::string word;
@@ -160,13 +161,23 @@ raster_t read_asc(const std::string &path) {
       have_size = true;
     } else if (key == "nodata_value") {
       r.nodata = value;
-    } // xllcorner/yllcorner/xllcenter/yllcenter: position, not needed
+    } else if (key == "xllcorner" || key == "xllcenter") {
+      r.xll = value;
+      center = center || key == "xllcenter";
+    } else if (key == "yllcorner" || key == "yllcenter") {
+      r.yll = value;
+      center = center || key == "yllcenter";
+    }
   }
   if (!have_rows || !have_cols || !have_size) {
     fail(path, 0, "header must contain ncols, nrows and cellsize");
   }
   if (r.rows == 0 || r.cols == 0 || r.cell_size <= 0.0) {
     fail(path, 0, "ncols, nrows and cellsize must be > 0");
+  }
+  if (center) { // store the corner: half a cell left of / below the centre
+    r.xll -= 0.5 * r.cell_size;
+    r.yll -= 0.5 * r.cell_size;
   }
 
   // Data: word already holds the first value
@@ -188,6 +199,26 @@ raster_t read_asc(const std::string &path) {
     fail(path, 0, "more values than ncols * nrows");
   }
   return r;
+}
+
+void write_asc(const std::string &path, const raster_t &raster) {
+  std::ofstream out(path);
+  if (!out) {
+    fail(path, 0, "cannot write file");
+  }
+  out.precision(10);
+  out << "ncols " << raster.cols << "\n"
+      << "nrows " << raster.rows << "\n"
+      << "xllcorner " << raster.xll << "\n"
+      << "yllcorner " << raster.yll << "\n"
+      << "cellsize " << raster.cell_size << "\n"
+      << "NODATA_value " << raster.nodata << "\n";
+  for (uint r = 0; r < raster.rows; r++) {
+    for (uint c = 0; c < raster.cols; c++) {
+      out << (c > 0 ? " " : "") << raster.at(r, c);
+    }
+    out << "\n";
+  }
 }
 
 std::map<int, soil_t> read_soils(const std::string &path) {
@@ -293,6 +324,7 @@ settings_t read_settings(const std::string &path) {
       {"after_storm_min", &s.after_storm_min},
       {"initial_saturation", &s.initial_saturation},
       {"h_min", &s.h_min},
+      {"erosion", &s.erosion},
   };
 
   std::string line;
@@ -320,6 +352,9 @@ settings_t read_settings(const std::string &path) {
   }
   if (s.initial_saturation < 0.0 || s.initial_saturation > 1.0) {
     fail(path, 0, "initial_saturation must be in [0, 1]");
+  }
+  if (s.erosion != 0.0 && s.erosion != 1.0) {
+    fail(path, 0, "erosion must be 0 or 1");
   }
   return s;
 }

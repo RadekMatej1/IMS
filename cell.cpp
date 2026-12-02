@@ -9,8 +9,7 @@ void Cell::apply_infiltration(config_t &cfg) {
   double soil_thickness = height - bedrock_height;
 
   // Check if the soil type can absorb water
-  if (soil_type->K_s <= 0.0 || soil_thickness <= 1e-6 ||
-      water_col_height <= 0.0) {
+  if (soil_type->K_s <= 0.0 || soil_thickness <= 1e-6) {
     return;
   }
 
@@ -34,7 +33,7 @@ void Cell::apply_infiltration(config_t &cfg) {
           : soil_type->K_s; // soil was already saturated at the start
 
   // How fast the bedrock drains the water from the soil
-  double deep_drainage = 0.0;
+  double deep_drainage = 0.1 * soil_type->K_s * soil_saturation;
   double water_avail_rate = water_col_height / dt;
   double pore_space_rate =
       (max_storage * (1.0 - soil_saturation)) / dt + deep_drainage;

@@ -15,6 +15,8 @@ struct raster_t {
   uint rows = 0;
   uint cols = 0;
   double cell_size = 0.0; // [m]
+  double xll = 0.0;       // x of the lower-left corner (map position) [m]
+  double yll = 0.0;       // y of the lower-left corner [m]
   double nodata = -9999.0;
   std::vector<double> values; // rows * cols, row by row
 
@@ -25,6 +27,12 @@ struct raster_t {
  * @param path - path to the file
  */
 raster_t read_asc(const std::string &path);
+
+/* Writes an .asc file (same format as read_asc reads), so results can be
+ * opened in QGIS on top of the input maps
+ * @param path - path to the file, overwritten if it exists
+ */
+void write_asc(const std::string &path, const raster_t &raster);
 
 /* Reads soils.csv: one row per soil/surface id, columns matched by header name
  * (id, name, porosity, manning, granularity, K_s, suction_psi, critical_shear,
@@ -58,9 +66,10 @@ struct settings_t {
   std::string name;               // file it was read from
   double dt_s = 0.1;              // time step [s]
   double output_every_min = 5.0;  // summary output interval [min]
-  double after_storm_min = 30.0;  // simulated time after the rain ends [min]
+  double after_storm_min = 90.0;  // simulated time after the rain ends [min]
   double initial_saturation = 0.0; // soil wetness at storm start (0-1)
   double h_min = 1e-5;            // no flow below this depth [m]
+  double erosion = 1.0;           // 1 = erosion on, 0 = water only
 };
 
 /* Reads a settings file of "key = value" lines, '#' starts a comment.

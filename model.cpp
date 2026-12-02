@@ -1,7 +1,8 @@
 // Entry point: loads a field, a storm and run settings, runs the simulation
-// and prints the water balance over time.
+// and prints the water and sediment balance over time.
 //
 // usage: ./model <field folder> <storm.csv> <settings.txt>
+// Maps of the result are written to output/ (see write_maps).
 
 #include "cell.hpp"
 #include "grid.hpp"
@@ -11,7 +12,9 @@
 #include <cmath>
 #include <cstdio>
 #include <exception>
+#include <filesystem>
 #include <iostream>
+#include <string>
 
 namespace {
 
@@ -20,6 +23,8 @@ struct totals_t {
   double rain_in = 0.0;      // rain that fell on non-drain cells [m3]
   double out = 0.0;          // water that left through drain cells [m3]
   double sediment_out = 0.0; // sediment that left through drain cells [kg]
+  double eroded = 0.0;       // soil picked up by the water [kg]
+  double deposited = 0.0;    // sediment dropped by the water [kg]
 };
 
 
@@ -36,10 +41,27 @@ uint count_field_cells(Grid &grid) {
   return n;
 }
 
+/* Grain size used for settling on surfaces without their own (asphalt):
+ * area-weighted mean d50 of the field's other surfaces [m]
+ */
+double mean_d50(const field_t &field, double fallback) {
+  double sum = 0.0;
+  long n = 0;
+  for (double id : field.soil.values) {
+    double d = field.soils.at(static_cast<int>(id)).granularity;
+    if (d > 0.0) {
+      sum += d;
+      n++;
+    }
+  }
+  return n > 0 ? sum / n : fallback;
+}
+
 /* One time step of the whole grid. The new state ends up in current
  * 1) rain + infiltration on current
  * 2) flow: copies current into next, then writes new water and sediment
- * 3) counts and removes what flowed into drains
+ * 3) erosion: water picks up / drops soil in each cell (next)
+ * 4) counts and removes what flowed into drains
  */
 void time_step(Grid &current, Grid &next, config_t &cfg, totals_t &tot) {
   for (uint r = 0; r < current.get_rows(); r++) {
@@ -49,6 +71,10 @@ void time_step(Grid &current, Grid &next, config_t &cfg, totals_t &tot) {
   }
 
   Cell::water_flow_step(current, next, &cfg);
+
+  if (cfg.erosion) {
+    Cell::erosion_step(current, next, &cfg, tot.eroded, tot.deposited);
+  }
 
   for (uint r = 0; r < next.get_rows(); r++) {
     for (uint c = 0; c < next.get_cols(); c++) {
@@ -60,7 +86,6 @@ void time_step(Grid &current, Grid &next, config_t &cfg, totals_t &tot) {
 }
 
 
-
 void print_run_info(const field_t &field, const storm_t &storm,
                     const settings_t &set, Grid &grid, uint field_cells,
                     long n_steps) {
@@ -70,25 +95,33 @@ void print_run_info(const field_t &field, const storm_t &storm,
               field_cells, field_cells * cell_size * cell_size / 1e4);
   std::printf("storm    %s: %.1f mm in %.0f min\n", storm.name.c_str(),
               storm.total_mm(), storm.end_s() / 60.0);
-  std::printf("settings %s: dt %.3g s, initial saturation %.2f, %ld steps\n\n",
-              set.name.c_str(), set.dt_s, set.initial_saturation, n_steps);
-  std::printf("%7s %10s %10s %10s %10s %10s %9s %9s\n", "t[min]", "rain[mm/h]",
-              "rain[m3]", "surf[m3]", "soil[m3]", "out[m3]", "bal[%]",
-              "hmax[mm]");
+  std::printf("settings %s: dt %.3g s, initial saturation %.2f, erosion %s, "
+              "%ld steps\n\n",
+              set.name.c_str(), set.dt_s, set.initial_saturation,
+              set.erosion != 0.0 ? "on" : "off", n_steps);
+  std::printf("%7s %10s %10s %10s %10s %10s %9s %9s | %10s %10s %10s %10s "
+              "%9s, %s\n",
+              "t[min]", "rain[mm/h]", "rain[m3]", "surf[m3]", "soil[m3]",
+              "out[m3]", "bal[%]", "hmax[mm]", "eroded[kg]", "depos[kg]",
+              "carried[kg]", "sed_out[kg]", "sbal[%]", "saturation");
 }
 
-/* One line of the table: time, rain intensity, water that fell / is on the
- * surface / soaked in / left, water balance error and the deepest water
+/* One line of the table.
+ * Water: time, rain intensity, water that fell / is on the surface / soaked
+ * in / left, water balance error, deepest water.
+ * Sediment: picked up, dropped, carried in the water now, left the field,
+ * sediment balance error
  */
 void print_summary(double t, const config_t &cfg, Grid &grid,
                    const totals_t &tot) {
   double cell_area = cfg.cell_size * cfg.cell_size;
-  double surface = 0.0, soil = 0.0, max_depth = 0.0;
+  double surface = 0.0, soil = 0.0, max_depth = 0.0, carried = 0.0;
   for (uint r = 0; r < grid.get_rows(); r++) {
     for (uint c = 0; c < grid.get_cols(); c++) {
       Cell &cell = grid(r, c);
       surface += cell.get_water() * cell_area;
       soil += cell.get_infiltrated() * cell_area;
+      carried += cell.get_sediment();
       if (!cell.is_drain_cell()) {
         max_depth = std::max(max_depth, cell.get_water());
       }
@@ -97,17 +130,78 @@ void print_summary(double t, const config_t &cfg, Grid &grid,
   // Every m3 of rain must be on the surface, in the soil or out
   double balance = tot.rain_in - surface - soil - tot.out;
   double balance_pct = tot.rain_in > 0.0 ? 100.0 * balance / tot.rain_in : 0.0;
+  // Every kg picked up must be dropped again, still in the water, or out
+  double sed_balance = tot.eroded - tot.deposited - carried - tot.sediment_out;
+  double sed_balance_pct =
+      tot.eroded > 0.0 ? 100.0 * sed_balance / tot.eroded : 0.0;
+  Cell &random_cell = grid(4, 6);
+  double cell_saturation = random_cell.get_saturation();
 
-  std::printf("%7.1f %10.1f %10.3f %10.3f %10.3f %10.3f %9.4f %9.2f\n",
-              t / 60.0, cfg.rain_intensity * 3.6e6, tot.rain_in, surface, soil,
-              tot.out, balance_pct, max_depth * 1000.0);
+  std::printf("%7.1f %10.1f %10.3f %10.3f %10.3f %10.3f %9.4f %9.2f | %10.2f "
+              "%10.2f %10.2f %10.2f %9.4f %f\n",
+              t / 60.0, cfg.rain_intensity * 3.6e6, tot.rain_in, surface, soil, 
+              tot.out, balance_pct, max_depth * 1000.0, tot.eroded,
+              tot.deposited, carried, tot.sediment_out, sed_balance_pct, cell_saturation);
 }
 
-void print_result(const totals_t &tot) {
+/* Final lines: water and soil that left the field, deepest erosion and
+ * highest deposit
+ * @param dz_mm - terrain change per cell [mm]
+ */
+void print_result(const totals_t &tot, const raster_t &dz_mm, Grid &grid,
+                  uint field_cells, double cell_area) {
   double runoff_coef = tot.rain_in > 0.0 ? tot.out / tot.rain_in : 0.0;
-  std::printf("\nrain %.3f m3, out %.3f m3 (runoff coefficient %.3f), "
-              "sediment out %.3f kg\n",
-              tot.rain_in, tot.out, runoff_coef, tot.sediment_out);
+  double area_ha = field_cells * cell_area / 1e4;
+  double min_dz = 0.0, max_dz = 0.0;
+  for (uint r = 0; r < grid.get_rows(); r++) {
+    for (uint c = 0; c < grid.get_cols(); c++) {
+      if (!grid(r, c).is_drain_cell()) {
+        min_dz = std::min(min_dz, dz_mm.at(r, c));
+        max_dz = std::max(max_dz, dz_mm.at(r, c));
+      }
+    }
+  }
+  std::printf("\nwater: rain %.3f m3, out %.3f m3 (runoff coefficient %.3f)\n",
+              tot.rain_in, tot.out, runoff_coef);
+  std::printf("soil:  eroded %.1f kg, deposited %.1f kg, left the field %.1f "
+              "kg = %.3f t/ha\n",
+              tot.eroded, tot.deposited, tot.sediment_out,
+              area_ha > 0.0 ? tot.sediment_out / 1000.0 / area_ha : 0.0);
+  std::printf("       deepest erosion %.1f mm, highest deposit %.1f mm\n",
+              -min_dz, max_dz);
+}
+
+// Last part of a path without extension: "data/fields/valley/" -> "valley"
+std::string short_name(const std::string &path) {
+  std::filesystem::path p(path);
+  if (p.filename().empty()) {
+    p = p.parent_path(); // path ended with '/'
+  }
+  return p.stem().string();
+}
+
+/* Writes the result maps to output/:
+ *   <run>_dz_mm.asc      terrain change [mm], erosion < 0, deposition > 0
+ *   <run>_dem_after.asc  terrain after the run (input for a second storm)
+ * <run> = field_storm_settings
+ */
+void write_maps(const field_t &field, const storm_t &storm,
+                const settings_t &set, Grid &grid, const raster_t &dz_mm) {
+  std::string run_name = short_name(field.name) + "_" +
+                         short_name(storm.name) + "_" + short_name(set.name);
+  std::filesystem::create_directories("output");
+  std::string dz_path = "output/" + run_name + "_dz_mm.asc";
+  std::string dem_path = "output/" + run_name + "_dem_after.asc";
+
+  raster_t dem_after = field.dem;
+  for (uint r = 0; r < grid.get_rows(); r++) {
+    for (uint c = 0; c < grid.get_cols(); c++) {
+      dem_after.values[r * dem_after.cols + c] = grid(r, c).get_height();
+    }
+  }
+  write_asc(dz_path, dz_mm);
+  write_asc(dem_path, dem_after);
+  std::printf("maps:  %s\n       %s\n", dz_path.c_str(), dem_path.c_str());
 }
 
 
@@ -116,6 +210,8 @@ void run(const field_t &field, const storm_t &storm, const settings_t &set) {
                .dt = set.dt_s,
                .h_min = set.h_min,
                .rain_intensity = 0.0};
+  cfg.erosion = set.erosion != 0.0;
+  cfg.default_d50 = mean_d50(field, cfg.default_d50);
   double cell_area = cfg.cell_size * cfg.cell_size;
 
   // The cells point into field.soils, so field must outlive the grids
@@ -146,7 +242,17 @@ void run(const field_t &field, const storm_t &storm, const settings_t &set) {
       print_summary(step * cfg.dt, cfg, current, tot);
     }
   }
-  print_result(tot);
+
+  // Terrain change [mm] = height now - height at the start
+  raster_t dz_mm = field.dem;
+  for (uint r = 0; r < current.get_rows(); r++) {
+    for (uint c = 0; c < current.get_cols(); c++) {
+      dz_mm.values[r * dz_mm.cols + c] =
+          (current(r, c).get_height() - field.dem.at(r, c)) * 1000.0;
+    }
+  }
+  print_result(tot, dz_mm, current, field_cells, cell_area);
+  write_maps(field, storm, set, current, dz_mm);
 }
 
 } // namespace

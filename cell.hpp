@@ -41,6 +41,14 @@ private:
 
   double concentration(config_t *cfg);
 
+  /* Erosion and deposition in this one cell (implemented in erosion.cpp)
+   * @param u - speed of the water flowing through the cell [m/s]
+   * @param flow_depth - depth of that flowing water [m]
+   * @param eroded_kg, deposited_kg - totals, the cell adds its share
+   */
+  void erode_deposit(double u, double flow_depth, const config_t *cfg,
+                     double &eroded_kg, double &deposited_kg);
+
 public:
   // Constructor for the Cell, height, bedrock height and granularity must be
   // set when creating, others are 0. drain = true makes it a drain cell
@@ -50,6 +58,12 @@ public:
   void get_water_col() { std::cout << water_col_height << "\n"; }
 
   double get_water() const { return water_col_height; } // [m]
+
+  double get_height() const { return height; } // terrain [m a.s.l.]
+
+  double get_sediment() const { return sediment_mass; } // in the water [kg]
+
+  double get_saturation() const { return soil_saturation; }
 
   bool is_drain_cell() const { return is_drain; }
 
@@ -79,4 +93,14 @@ public:
    * sediment into next_state_grid
    */
   static void water_flow_step(Grid &curr_grid, Grid &next_state_grid, config_t *cfg);
+
+  /* Water erodes and deposits soil in every cell (implemented in erosion.cpp).
+   * Run after water_flow_step, before the grids are swapped. Changes cell
+   * height and sediment in next_grid. Drain cells are skipped
+   * @param curr_grid - state before the flow step (depths the flows came from)
+   * @param next_grid - state after the flow step (new flows, water, sediment)
+   */
+  static void erosion_step(Grid &curr_grid, Grid &next_grid,
+                           const config_t *cfg, double &eroded_kg,
+                           double &deposited_kg);
 };

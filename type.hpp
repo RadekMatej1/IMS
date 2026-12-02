@@ -8,6 +8,13 @@ struct config_t {
   double h_min = 1e-5;          // Minimum height of water
   double q_min = 1e-7;           // How low can the water flow go
   double rain_intensity;         // Intensity of the rain [m/s]
+
+  // Erosion
+  bool erosion = true;              // false = water only (for comparison)
+  double sediment_density = 2650.0; // density of soil grains [kg/m3]
+  double water_viscosity = 1.0e-6;  // kinematic viscosity of water [m2/s]
+  double default_d50 = 3.0e-5;      // grain size [m] used for settling on
+                                    // surfaces with granularity 0 (asphalt)
 };
 
 struct soil_t {
