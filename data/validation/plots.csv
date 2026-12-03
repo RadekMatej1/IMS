@@ -1,0 +1,157 @@
+# 21 m2 plots under artificial rain, Puclice (Czech Republic). Measured by RISWC.
+# From the supplement of Beitlerova et al. (2021), SOIL 7, 241-253,
+# https://doi.org/10.5194/soil-7-241-2021 (CC BY 4.0). Rows with missing values left out.
+# clay, silt, sand, corg, cover, slope [%], rough = Manning n, time_till [days],
+# cum_runoff [l], rain_int, end_inf [mm/min], end_min [min], tot_SS = soil lost [kg]
+crop,management,version,clay,silt,sand,corg,rough,cover,time_till,cum_runoff,rain_int,end_min,end_inf,slope,tot_SS
+broadbeen,conventional tillage,dry,11.4,56,32.6,1.38,0.015,29,45,414.4,1.22,29,0.391904762,9,9.462360667
+broadbeen,conventional tillage,wet,11.4,56,32.6,1.38,0.015,29,45,229.5,1.22,14,0.315714286,9,4.13024685
+broadbeen,with undersowing,dry,9.1,49.7,41.2,1.75,0.015,34,45,399.5,1.22,29,0.363333333,9,2.373031779
+broadbeen,with undersowing,wet,9.1,49.7,41.2,1.75,0.015,34,45,225.8,1.22,14,0.344285714,9,1.826779883
+broadbeen,with undersowing,dry,9.1,49.7,41.2,1.93,0.016,94,76,159,1.22,29,0.83952381,9,0.111405083
+broadbeen,with undersowing,wet,9.1,49.7,41.2,1.93,0.016,94,76,132.7,1.22,14,0.63,9,0.033187792
+broadbeen,with undersowing,dry,9.1,49.7,41.2,1.48,0.04,63,125,231.4,1.22,29,0.558571429,9,0.309876017
+broadbeen,with undersowing,wet,9.1,49.7,41.2,1.48,0.04,63,125,143.5,1.22,14,0.468095238,9,0.050828567
+white mustard,conventional tillage,dry,11.4,56,32.6,1.75,0.015,37,26,412.3,1.22,29,0.372857143,9,4.7283653
+white mustard,conventional tillage,wet,11.4,56,32.6,1.75,0.015,37,26,201.1,1.22,14,0.487142857,9,3.249894236
+white mustard,conventional tillage,dry,11.4,56,32.6,2.08,0.015,42,59,280.3,1.22,29,0.63952381,9,1.271943783
+white mustard,conventional tillage,wet,11.4,56,32.6,2.08,0.015,42,59,170.6,1.22,14,0.501428571,9,0.567695067
+spring barley,conventional tillage,dry,10.1,49.3,40.6,1.64,0.016,90,45,218,1.22,30,0.649047619,9,0.622831808
+spring barley,conventional tillage,wet,10.1,49.3,40.6,1.64,0.016,90,45,172.6,1.22,14,0.534761905,9,0.313273
+spring barley,conventional tillage,dry,10.1,49.3,40.6,1.87,0.032,98,76,57.5,1.22,28,1.049047619,9,0.033276883
+spring barley,conventional tillage,wet,10.1,49.3,40.6,1.87,0.032,98,76,57.5,1.22,13,0.853809524,9,0.020681633
+ryegrass,conventional tillage,dry,13.1,51.1,35.8,1.51,0.015,5,26,469.8,1.22,29,0.325238095,9,7.872054267
+ryegrass,conventional tillage,wet,13.1,51.1,35.8,1.51,0.015,5,26,235.1,1.22,14,0.315714286,9,3.359589467
+ryegrass,conventional tillage,dry,13.1,51.1,35.8,1.75,0.015,66,59,386.6,1.22,30,0.468095238,9,1.310200267
+ryegrass,conventional tillage,wet,13.1,51.1,35.8,1.75,0.015,66,59,191.8,1.22,14,0.42047619,9,0.558987133
+maize,conventional tillage,dry,15.2,53.3,31.5,1.73,0.015,6,45,413.8,1.22,29,0.334761905,9,6.389854858
+maize,conventional tillage,wet,15.2,53.3,31.5,1.73,0.015,6,45,257.7,1.22,15,0.315714286,9,2.963559158
+maize,conventional tillage,wet,15.2,53.3,31.5,1.54,0.015,45,76,183.9,1.22,14,0.458571429,9,0.3090645
+maize,conventional tillage,dry,15.2,53.3,31.5,1.28,0.05,67,125,120.9,1.22,30,0.877619048,9,0.081941233
+maize,conventional tillage,wet,15.2,53.3,31.5,1.28,0.05,67,125,104.5,1.22,14,0.72047619,9,0.071026767
+seedbad,conventional tillage,dry,9.8,53.4,36.8,1.5,0.013,0,0,421.7,1.22,29,0.353809524,9,5.986969333
+seedbad,conventional tillage,wet,9.8,53.4,36.8,1.5,0.013,0,0,236.9,1.22,14,0.325238095,9,2.361649133
+seedbad,conventional tillage,dry,9.8,53.4,36.8,1.49,0.013,0,0,471.8,1.22,29,0.325238095,9,8.6203615
+seedbad,conventional tillage,wet,9.8,53.4,36.8,1.49,0.013,0,0,239.9,1.22,14,0.310952381,9,3.633977667
+seedbad,conventional tillage,dry,9.8,53.4,36.8,1.47,0.013,0,0,466.9,1.22,29,0.358571429,9,8.518342592
+seedbad,conventional tillage,wet,9.8,53.4,36.8,1.47,0.013,0,0,236.9,1.22,14,0.315714286,9,2.888488
+seedbad,conventional tillage,dry,10.1,49.3,40.6,1.4,0.013,0,0,418.9,1.22,29,0.410952381,9,6.544651667
+seedbad,conventional tillage,wet,10.1,49.3,40.6,1.4,0.013,0,0,237.6,1.22,14,0.363333333,9,3.086941933
+seedbad,conventional tillage,dry,10.1,49.3,40.6,1.51,0.013,0,0,467.1,1.22,30,0.391904762,9,8.036977967
+seedbad,conventional tillage,wet,10.1,49.3,40.6,1.51,0.013,0,0,233.8,1.22,14,0.325238095,9,3.1113296
+field pea,conventional tillage,dry,9.8,53.4,36.8,1.93,0.015,25,26,455,1.22,29,0.353809524,9,3.341227083
+field pea,conventional tillage,wet,9.8,53.4,36.8,1.93,0.015,25,26,227.1,1.22,14,0.33952381,9,1.408102508
+field pea,conventional tillage,dry,9.8,53.4,36.8,1.64,0.015,25,59,359.8,1.22,29,0.444285714,9,3.60822138
+field pea,conventional tillage,wet,9.8,53.4,36.8,1.64,0.015,25,59,193.6,1.22,13,0.363333333,9,1.725702825
+spring wheat,conventional tillage,dry,13.1,51.1,35.8,1.75,0.015,68,45,352.4,1.22,30,0.410952381,9,2.856611817
+spring wheat,conventional tillage,wet,13.1,51.1,35.8,1.75,0.015,68,45,237,1.22,15,0.363333333,9,1.491353325
+spring wheat,conventional tillage,dry,13.1,51.1,35.8,1.71,0.016,97,76,1.74,1.22,30,1.212857143,9,0.00301003
+spring wheat,conventional tillage,wet,13.1,51.1,35.8,1.71,0.016,97,76,32.9,1.22,14,0.944285714,9,0.0413488
+spring wheat,conventional tillage,dry,13.1,51.1,35.8,1.6,0.04,45,125,81.8,1.22,29,1.001428571,9,0.100095283
+spring wheat,conventional tillage,wet,13.1,51.1,35.8,1.6,0.04,45,125,72.2,1.22,14,0.791904762,9,0.0710644
+purple tansy,conventional tillage,dry,9.1,49.7,41.2,1.71,0.015,4,26,460.4,1.22,29,0.344285714,9,5.899464405
+purple tansy,conventional tillage,wet,9.1,49.7,41.2,1.71,0.015,4,26,254.9,1.22,15,0.315714286,9,3.620386
+purple tansy,conventional tillage,dry,9.1,49.7,41.2,1.75,0.015,55,59,388.9,1.22,29,0.458571429,9,2.89135715
+purple tansy,conventional tillage,wet,9.1,49.7,41.2,1.75,0.015,55,59,202.4,1.22,14,0.401428571,9,0.990732167
+maize,no tillage after desiccated white mustard,dry,11.2,55.4,33.4,1.92,0.044,7,285,219.3,1.22,31,0.668095238,9,1.049161075
+maize,no tillage after desiccated white mustard,wet,11.2,55.4,33.4,1.92,0.044,7,285,175.7,1.22,16,0.553809524,9,1.01154
+maize,no tillage after desiccated white mustard,dry,11.2,55.4,33.4,1.74,0.05,65,332,419.9,1.22,31,0.382380952,9,1.97361964
+maize,no tillage after desiccated white mustard,wet,11.2,55.4,33.4,1.74,0.05,65,332,239.7,1.22,16,0.372857143,9,1.026691333
+maize,vertical tillage after white mustard,dry,11.7,51,37.3,1.57,0.028,4,23,385.8,1.22,31,0.391904762,9,9.012897797
+maize,vertical tillage after white mustard,wet,11.7,51,37.3,1.57,0.028,4,23,258.5,1.22,19,0.534761905,9,4.6410764
+maize,vertical tillage after white mustard,dry,11.7,51,37.3,1.69,0.05,43,70,473,1.22,31,0.449047619,9,3.497931403
+maize,vertical tillage after white mustard,wet,11.7,51,37.3,1.69,0.05,43,70,258.2,1.22,16,0.363333333,9,1.659626
+maize,no tillage after desiccated  ryegrass,dry,12.5,50.2,37.3,1.86,0.044,95,285,104,1.22,31,0.934761905,9,0.072417033
+maize,no tillage after desiccated  ryegrass,wet,12.5,50.2,37.3,1.86,0.044,95,285,115.9,1.22,15,0.649047619,9,0.026044033
+maize,no tillage after desiccated  ryegrass,dry,12.5,50.2,37.3,1.43,0.05,95,332,190.1,1.22,31,0.763333333,9,0.198934673
+maize,no tillage after desiccated  ryegrass,wet,12.5,50.2,37.3,1.43,0.05,95,332,151,1.22,16,0.601428571,9,0.048296733
+maize,conventional tillage,dry,11.2,53.2,35.6,1.82,0.015,2,23,351.55,1.22,31,0.553809524,9,16.22607605
+maize,conventional tillage,wet,11.2,53.2,35.6,1.82,0.015,2,23,213.9,1.22,16,0.52047619,9,6.509106133
+maize,conventional tillage,dry,11.2,53.2,35.6,1.84,0.05,80,70,396.95,1.22,31,0.458571429,9,2.743475283
+maize,conventional tillage,wet,11.2,53.2,35.6,1.84,0.05,80,70,216.05,1.22,16,0.472857143,9,1.341545192
+maize,no tillage after desiccated field pea,dry,9.7,52.2,38.1,1.8,0.044,45,285,109.4,1.22,31,0.83952381,9,0.414358093
+maize,no tillage after desiccated field pea,wet,9.7,52.2,38.1,1.8,0.044,45,285,165.5,1.22,16,0.582380952,9,0.648943408
+maize,no tillage after desiccated field pea,dry,9.7,52.2,38.1,1.99,0.05,99,332,340,1.22,31,0.563333333,9,0.311083373
+maize,no tillage after desiccated field pea,wet,9.7,52.2,38.1,1.99,0.05,99,332,226,1.22,16,0.42047619,9,0.401645667
+maize,vertical tillage after field pea,dry,11.2,55.4,33.4,1.97,0.028,4,23,355,1.22,31,0.458571429,9,6.76860538
+maize,vertical tillage after field pea,wet,11.2,55.4,33.4,1.97,0.028,4,23,234.2,1.22,16,0.458571429,9,3.946211433
+maize,vertical tillage after field pea,dry,10.2,51.8,38,1.72,0.05,74,70,428,1.22,31,0.458571429,9,0.96766934
+maize,vertical tillage after field pea,wet,10.2,51.8,38,1.72,0.05,74,70,220.3,1.22,16,0.477619048,9,0.4536965
+maize,no tillage after desiccated purple tansy,dry,10.2,52.4,37.4,1.58,0.044,41,285,179,1.22,31,0.696666667,9,0.968766283
+maize,no tillage after desiccated purple tansy,wet,10.2,52.4,37.4,1.58,0.044,41,285,189.8,1.22,16,0.496666667,9,0.683365517
+maize,no tillage after desiccated purple tansy,dry,10.2,52.4,37.4,1.33,0.05,95,332,380.1,1.22,31,0.534761905,9,0.970377473
+maize,no tillage after desiccated purple tansy,wet,10.2,52.4,37.4,1.33,0.05,95,332,222.2,1.22,16,0.458571429,9,0.263421017
+maize,vertical tillage after purple tansy,dry,10,50.9,39.1,1.82,0.028,2,23,397.9,1.22,31,0.487142857,9,11.51090555
+maize,vertical tillage after purple tansy,wet,10,50.9,39.1,1.82,0.028,2,23,248,1.22,17,0.601428571,9,5.725106967
+maize,vertical tillage after purple tansy,dry,10,50.9,39.1,1.98,0.05,75,70,399,1.22,31,0.458571429,9,1.56488782
+maize,vertical tillage after purple tansy,wet,10,50.9,39.1,1.98,0.05,75,70,216.4,1.22,16,0.487142857,9,0.393060583
+seedbad,conventional tillage,dry,10.2,50.4,39.4,1.63,0.013,0,0,387.95,1.22,31,0.463333333,9,3.640958188
+seedbad,conventional tillage,wet,10.2,50.4,39.4,1.63,0.013,0,0,209,1.22,16,0.506190476,9,2.260608733
+seedbad,conventional tillage,dry,10.2,50.4,39.4,1.81,0.013,0,0,467,1.22,31,0.43952381,9,9.963506575
+seedbad,conventional tillage,wet,10.2,50.4,39.4,1.81,0.013,0,0,242,1.22,16,0.434761905,9,3.103705617
+broadbeen,conventional tillage,dry,11.1,49.7,39.2,1.79,0.016,73,74,155.8,1.22,31,0.83952381,9,0.22864473
+broadbeen,conventional tillage,wet,11.1,49.7,39.2,1.79,0.016,73,74,285.5,1.22,31,0.715714286,9,0.286379188
+broadbeen,conventional tillage,dry,11.1,49.7,39.2,2.16,0.032,73,108,15.3,1.22,31,1.125238095,9,0.04186385
+broadbeen,conventional tillage,wet,11.1,49.7,39.2,2.16,0.032,73,108,203.7,1.22,31,0.782380952,9,0.217568083
+broadbeen,conventional tillage,dry,11.1,49.7,39.2,2.03,0.045,84,152,103,1.22,61,0.887142857,9,0.256281583
+broadbeen,conventional tillage,wet,11.1,49.7,39.2,2.03,0.045,84,152,236.1,1.22,31,0.734761905,9,0.175439173
+maize,conventional tillage,dry,9.6,50.6,39.8,1.57,0.015,21,74,421,1.22,31,0.458571429,9,3.181538483
+maize,conventional tillage,wet,9.6,50.6,39.8,1.57,0.015,21,74,448,1.22,28,0.53,9,2.7230363
+maize,conventional tillage,dry,9.6,50.6,39.8,1.95,0.05,59,108,354.125,1.22,31,0.637142857,9,1.23499225
+maize,conventional tillage,wet,9.6,50.6,39.8,1.95,0.05,59,108,405.55,1.22,31,0.568095238,9,0.87625938
+maize,conventional tillage,dry,9.6,50.6,39.8,1.4,0.075,70,152,321.5,1.22,31,0.649047619,9,0.8989145
+maize,conventional tillage,wet,9.6,50.6,39.8,1.4,0.075,70,152,388.9,1.22,31,0.649047619,9,0.696500468
+flax,conventional tillage,dry,11.2,48.4,40.4,1.9,0.016,77,74,433.7,1.22,31,0.468095238,9,1.420054927
+flax,conventional tillage,wet,11.2,48.4,40.4,1.9,0.016,77,74,473.4,1.22,31,0.458571429,9,0.93868444
+flax,conventional tillage,dry,11.2,48.4,40.4,1.74,0.016,26,108,305.2,1.22,31,0.649047619,9,0.702916183
+flax,conventional tillage,wet,11.2,48.4,40.4,1.74,0.016,26,108,397.6,1.22,31,0.553809524,9,0.366243351
+flax,conventional tillage,dry,11.2,48.4,40.4,1.75,0.044,70,152,294.3,1.22,31,0.544285714,9,0.365148248
+flax,conventional tillage,wet,11.2,48.4,40.4,1.75,0.044,70,152,431.8,1.22,31,0.477619048,9,0.195837657
+panic grass,conventional tillage,dry,12.2,52.8,35,1.59,0.015,37,74,365,1.22,31,0.458571429,9,2.06595012
+panic grass,conventional tillage,wet,12.2,52.8,35,1.59,0.015,37,74,422,1.22,31,0.553809524,9,1.716051
+panic grass,conventional tillage,dry,12.2,52.8,35,1.76,0.023,87,152,291.2,1.22,31,0.591904762,9,0.288206227
+panic grass,conventional tillage,wet,12.2,52.8,35,1.76,0.023,87,152,409.4,1.22,31,0.458571429,9,0.12521064
+sunflower,conventional tillage,dry,11.7,51.5,36.8,1.52,0.015,21,74,445,1.22,31,0.458571429,9,3.9083708
+sunflower,conventional tillage,wet,11.7,51.5,36.8,1.52,0.015,21,74,490.5,1.22,31,0.506190476,9,3.206181033
+sunflower,conventional tillage,dry,11.7,51.5,36.8,1.63,0.016,54,108,406,1.22,31,0.553809524,9,2.425853408
+sunflower,conventional tillage,wet,11.7,51.5,36.8,1.63,0.016,54,108,461.8,1.22,31,0.468095238,9,1.830082913
+sunflower,conventional tillage,dry,11.7,51.5,36.8,1.42,0.016,45,152,348,1.22,31,0.649047619,9,2.0408472
+sunflower,conventional tillage,wet,11.7,51.5,36.8,1.42,0.016,45,152,398,1.22,31,0.649047619,9,1.37678194
+seedbad,conventional tillage,dry,12.5,48.4,39.1,1.25,0.013,0,0,420,1.22,30,0.458571429,9,3.189033783
+seedbad,conventional tillage,wet,12.5,48.4,39.1,1.25,0.013,0,0,500.5,1.22,31,0.458571429,9,4.62476385
+seedbad,conventional tillage,dry,12.5,48.4,39.1,1.35,0.013,0,0,414.5,1.22,31,0.506190476,9,6.01023185
+seedbad,conventional tillage,wet,12.5,48.4,39.1,1.35,0.013,0,0,471.25,1.22,31,0.458571429,9,5.5927204
+seedbad,conventional tillage,dry,12.5,48.4,39.1,1.44,0.013,0,0,365.5,1.22,31,0.696666667,9,7.4604512
+seedbad,conventional tillage,wet,12.5,48.4,39.1,1.44,0.013,0,0,406,1.22,32,0.982380952,9,4.811059333
+peas,conventional tillage,dry,11,49.8,39.2,1.34,0.07,78,57,418.5,1.22,31,0.534761905,9,3.2696967
+peas,conventional tillage,wet,11,49.8,39.2,1.34,0.07,78,57,468.5,1.22,31,0.458571429,9,1.71387999
+peas,conventional tillage,dry,11,49.8,39.2,1.22,0.09,98,99,284.8,1.22,31,0.734761905,9,0.6508617
+peas,conventional tillage,wet,11,49.8,39.2,1.22,0.09,98,99,435.7,1.22,31,0.458571429,9,0.289884932
+lupine,conventional tillage,dry,10.6,50.2,39.2,1.54,0.015,40,57,357.8,1.22,31,0.63952381,9,4.40158225
+lupine,conventional tillage,wet,10.6,50.2,39.2,1.54,0.015,40,57,449.8,1.22,31,0.468095238,9,2.722434317
+lupine,conventional tillage,dry,10.6,50.2,39.2,1.45,0.015,71,99,323.6,1.22,31,0.563333333,9,0.571766638
+lupine,conventional tillage,wet,10.6,50.2,39.2,1.45,0.015,71,99,421.1,1.22,31,0.506190476,9,0.4824861
+panic grass,conventional tillage,dry,10.5,50.3,39.2,1.35,0.016,70,57,311.3,1.22,31,0.744285714,9,1.321371093
+panic grass,conventional tillage,wet,10.5,50.3,39.2,1.35,0.016,70,57,394.9,1.22,31,0.534761905,9,0.81139428
+panic grass,conventional tillage,dry,10.5,50.3,39.2,1.51,0.023,98,99,249.3,1.22,31,0.649047619,9,0.2761507
+panic grass,conventional tillage,wet,10.5,50.3,39.2,1.51,0.023,98,99,376.2,1.22,31,0.572857143,9,0.2706651
+panic grass,conventional tillage,dry,10.5,50.3,39.2,1.44,0.023,88,120,144.6,1.22,31,0.887142857,9,0.08704775
+panic grass,conventional tillage,wet,10.5,50.3,39.2,1.44,0.023,88,120,273.8,1.22,31,0.73952381,9,0.03862878
+sunflower,conventional tillage,dry,12.3,52.7,35,1.46,0.015,16,57,438.7,1.22,31,0.534761905,9,5.766723287
+sunflower,conventional tillage,wet,12.3,52.7,35,1.46,0.015,16,57,482,1.22,31,0.458571429,9,4.735803213
+sunflower,conventional tillage,dry,12.3,52.7,35,1.53,0.016,60,99,415.5,1.22,31,0.458571429,9,3.930182167
+sunflower,conventional tillage,wet,12.3,52.7,35,1.53,0.016,60,99,489.2,1.22,31,0.43,9,2.531702927
+sunflower,conventional tillage,dry,12.3,52.7,35,1.22,0.016,65,120,417.3,1.22,31,0.544285714,9,2.04724256
+sunflower,conventional tillage,wet,12.3,52.7,35,1.22,0.016,65,120,478.9,1.22,31,0.458571429,9,1.457536847
+broadbeen,conventional tillage,dry,12.5,48.4,39.1,1.52,0.015,50,57,421.8,1.22,31,0.477619048,9,9.20493094
+broadbeen,conventional tillage,wet,12.5,48.4,39.1,1.52,0.015,50,57,466,1.22,31,0.525238095,9,6.2230587
+broadbeen,conventional tillage,dry,12.5,48.4,39.1,1.51,0.032,50,99,355.7,1.22,31,0.515714286,9,1.464171997
+broadbeen,conventional tillage,wet,12.5,48.4,39.1,1.51,0.032,50,99,468.4,1.22,31,0.449047619,9,1.268446335
+broadbeen,conventional tillage,dry,12.5,48.4,39.1,1.34,0.032,71,120,371.5,1.22,31,0.506190476,9,1.17189629
+broadbeen,conventional tillage,wet,12.5,48.4,39.1,1.34,0.032,71,120,418.3,1.22,31,0.534761905,9,0.54252965
+seedbad,conventional tillage,dry,12.2,52.8,35,1.57,0.013,0,0,395,1.22,31,0.458571429,9,8.812239333
+seedbad,conventional tillage,wet,12.2,52.8,35,1.57,0.013,0,0,483.5,1.22,31,0.487142857,9,5.88758225
+seedbad,conventional tillage,dry,12.2,52.8,35,1.47,0.013,0,0,367,1.22,31,0.506190476,9,5.442575717
+seedbad,conventional tillage,wet,12.2,52.8,35,1.47,0.013,0,0,491.5,1.22,31,0.43,9,5.81565384
+seedbad,conventional tillage,dry,12.2,52.8,35,1.48,0.013,0,0,407.3,1.22,31,0.563333333,9,8.654057353
+seedbad,conventional tillage,wet,12.2,52.8,35,1.48,0.013,0,0,503.7,1.22,31,0.410952381,9,6.390071763

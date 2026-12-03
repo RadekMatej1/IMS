@@ -69,7 +69,10 @@ Testing/
 
 
 old/
-*md
+Project.md
 model
 output/
-
+tests/test_rain_erosion
+tests/validate_plots
+tests/test_bates
+tmp*

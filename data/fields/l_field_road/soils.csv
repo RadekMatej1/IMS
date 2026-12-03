@@ -1,6 +1,6 @@
-id,name,porosity,manning,granularity,K_s,suction_psi,critical_shear,erodibility_kr,manning_soil
-1,loam_cereals,0.463,0.08,2e-05,9.4e-07,0.0889,4,0.004,0.03
-5,sandy_loam_bare,0.453,0.03,0.0001,3e-06,0.1101,2,0.012,0.03
-6,clay_loam_cereals,0.464,0.08,1e-05,2.8e-07,0.2088,5,0.003,0.03
-8,loam_bare,0.463,0.03,2e-05,9.4e-07,0.0889,3,0.01,0.03
-9,asphalt,0,0.013,0,0,0,1e+06,0,0.013
+id,name,porosity,manning,K_s,suction_psi,critical_shear,erodibility_kr,manning_soil,erodibility_ki,canopy_cover,canopy_height,ground_cover,clay,sand,organic,field_capacity,roots_live,roots_dead,days_since_tillage,roughness
+1,loam_cereals,0.463,0.08,9.4e-07,0.0889,3.23,0.00609,0.03,4745050,0.5,0.3,0.1,0.18,0.42,0.02,0.27,0.1,0.05,60,0.01
+5,sandy_loam_bare,0.453,0.03,3e-06,0.1101,2.38,0.00929,0.03,5849625,0,0,0,0.1,0.65,0.015,0.21,0,0.05,10,0.012
+6,clay_loam_cereals,0.464,0.08,2.8e-07,0.2088,4.42,0.00534,0.03,4264800,0.5,0.3,0.1,0.34,0.32,0.02,0.32,0.1,0.05,60,0.01
+8,loam_bare,0.463,0.03,9.4e-07,0.0889,3.23,0.00609,0.03,4745050,0,0,0,0.18,0.42,0.02,0.27,0,0.05,10,0.012
+9,asphalt,0,0.013,0,0,1e+06,0,0.013,0,0,0,0,0,0,0,0,0,0,0,0

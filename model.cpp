@@ -9,7 +9,6 @@
 #include "input.hpp"
 #include "type.hpp"
 #include <algorithm>
-#include <cmath>
 #include <cstdio>
 #include <exception>
 #include <filesystem>
@@ -23,8 +22,10 @@ struct totals_t {
   double rain_in = 0.0;      // rain that fell on non-drain cells [m3]
   double out = 0.0;          // water that left through drain cells [m3]
   double sediment_out = 0.0; // sediment that left through drain cells [kg]
-  double eroded = 0.0;       // soil picked up by the water [kg]
-  double deposited = 0.0;    // sediment dropped by the water [kg]
+  erosion_totals_t soil;     // soil loosened, picked up and dropped [kg]
+
+  // All soil that got into the water [kg]
+  double eroded() const { return soil.rain_detached + soil.flow_detached; }
 };
 
 
@@ -39,22 +40,6 @@ uint count_field_cells(Grid &grid) {
     }
   }
   return n;
-}
-
-/* Grain size used for settling on surfaces without their own (asphalt):
- * area-weighted mean d50 of the field's other surfaces [m]
- */
-double mean_d50(const field_t &field, double fallback) {
-  double sum = 0.0;
-  long n = 0;
-  for (double id : field.soil.values) {
-    double d = field.soils.at(static_cast<int>(id)).granularity;
-    if (d > 0.0) {
-      sum += d;
-      n++;
-    }
-  }
-  return n > 0 ? sum / n : fallback;
 }
 
 /* One time step of the whole grid. The new state ends up in current
@@ -73,7 +58,7 @@ void time_step(Grid &current, Grid &next, config_t &cfg, totals_t &tot) {
   Cell::water_flow_step(current, next, &cfg);
 
   if (cfg.erosion) {
-    Cell::erosion_step(current, next, &cfg, tot.eroded, tot.deposited);
+    Cell::erosion_step(current, next, &cfg, tot.soil);
   }
 
   for (uint r = 0; r < next.get_rows(); r++) {
@@ -130,17 +115,17 @@ void print_summary(double t, const config_t &cfg, Grid &grid,
   double balance = tot.rain_in - surface - soil - tot.out;
   double balance_pct = tot.rain_in > 0.0 ? 100.0 * balance / tot.rain_in : 0.0;
   // Every kg picked up must be dropped again, still in the water, or out
-  double sed_balance = tot.eroded - tot.deposited - carried - tot.sediment_out;
+  double sed_balance = tot.eroded() - tot.soil.deposited - carried - tot.sediment_out;
   double sed_balance_pct =
-      tot.eroded > 0.0 ? 100.0 * sed_balance / tot.eroded : 0.0;
+      tot.eroded() > 0.0 ? 100.0 * sed_balance / tot.eroded() : 0.0;
   Cell &random_cell = grid(4, 6);
   double cell_saturation = random_cell.get_saturation();
 
   std::printf("%7.1f %10.1f %10.3f %10.3f %10.3f %10.3f %9.4f %9.2f | %10.2f "
               "%10.2f %10.2f %10.2f %9.4f %f\n",
               t / 60.0, cfg.rain_intensity * 3.6e6, tot.rain_in, surface, soil, 
-              tot.out, balance_pct, max_depth * 1000.0, tot.eroded,
-              tot.deposited, carried, tot.sediment_out, sed_balance_pct, cell_saturation);
+              tot.out, balance_pct, max_depth * 1000.0, tot.eroded(),
+              tot.soil.deposited, carried, tot.sediment_out, sed_balance_pct, cell_saturation);
 }
 
 /* Final lines: water and soil that left the field, deepest erosion and
@@ -164,8 +149,10 @@ void print_result(const totals_t &tot, const raster_t &dz_mm, Grid &grid,
               tot.rain_in, tot.out, runoff_coef);
   std::printf("soil:  eroded %.1f kg, deposited %.1f kg, left the field %.1f "
               "kg = %.3f t/ha\n",
-              tot.eroded, tot.deposited, tot.sediment_out,
+              tot.eroded(), tot.soil.deposited, tot.sediment_out,
               area_ha > 0.0 ? tot.sediment_out / 1000.0 / area_ha : 0.0);
+  std::printf("       eroded by rain %.1f kg, by flowing water %.1f kg\n",
+              tot.soil.rain_detached, tot.soil.flow_detached);
   std::printf("       deepest erosion %.1f mm, highest deposit %.1f mm\n",
               -min_dz, max_dz);
 }
@@ -210,7 +197,6 @@ void run(const field_t &field, const storm_t &storm, const settings_t &set) {
                .h_min = set.h_min,
                .rain_intensity = 0.0};
   cfg.erosion = set.erosion != 0.0;
-  cfg.default_d50 = mean_d50(field, cfg.default_d50);
   double cell_area = cfg.cell_size * cfg.cell_size;
 
   // The cells point into field.soils, so field must outlive the grids

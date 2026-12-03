@@ -3,6 +3,7 @@
 #include "type.hpp"
 #include <algorithm>
 #include <cmath>
+#include <stdexcept>
 
 void Cell::apply_infiltration(config_t &cfg) {
   double dt = cfg.dt;
@@ -64,13 +65,13 @@ double Cell::calculate_flow(Cell *neighbour, bool north, config_t *cfg) {
         0.5 * (neighbour->soil_type->manning + soil_type->manning);
     double flow = north ? north_flow_rate : east_flow_rate;
 
-    double numerator = flow - (cfg->gravity * h_flow * cfg->dt *
+    double numerator = flow - (GRAVITY * h_flow * cfg->dt *
                                (height_dif / cfg->cell_size));
     // Bates 2010 eq. 11 takes |q| in the friction from the old flow. Water that
     // has just started moving has no old flow, so it would get no friction in
     // that step. We use the new flow instead: q = numerator / (1 + b |q|),
     // a quadratic equation solved for q. Steady flow is the same in both
-    double b = cfg->gravity * h_flow * cfg->dt * std::pow(rough_mean, 2.0) /
+    double b = GRAVITY * h_flow * cfg->dt * std::pow(rough_mean, 2.0) /
                std::pow(h_flow, 10.0 / 3.0);
     return 2.0 * numerator /
            (1.0 + std::sqrt(1.0 + 4.0 * b * std::abs(numerator)));
@@ -78,9 +79,9 @@ double Cell::calculate_flow(Cell *neighbour, bool north, config_t *cfg) {
   return 0.0;
 }
 
-double Cell::concentration(config_t *cfg) {
+double Cell::concentration(int kind, config_t *cfg) {
   if (water_col_height > cfg->h_min) {
-    return sediment_mass / (water_col_height * cfg->cell_size * cfg->cell_size);
+    return sediment[kind] / (water_col_height * cfg->cell_size * cfg->cell_size);
   }
   return 0.0;
 }
@@ -88,7 +89,7 @@ double Cell::concentration(config_t *cfg) {
 Cell::Cell(double initial_height, double initial_bedrock, const soil_t *type,
            bool drain)
     : height(initial_height), water_col_height(0.0), soil_saturation(0.0),
-      theta_initial(0.0), infiltrated_total(0.0), sediment_mass(0.0),
+      theta_initial(0.0), infiltrated_total(0.0),
       north_flow_rate(0.0), east_flow_rate(0.0),
       bedrock_height(initial_bedrock), soil_type(type), is_drain(drain) {
   if (!soil_type) {
@@ -102,9 +103,11 @@ void Cell::empty_drain(double &water_out_m3, double &sediment_out_kg,
     return;
   }
   water_out_m3 += water_col_height * cfg->cell_size * cfg->cell_size;
-  sediment_out_kg += sediment_mass;
+  sediment_out_kg += get_sediment();
   water_col_height = 0.0;
-  sediment_mass = 0.0;
+  for (double &mass : sediment) {
+    mass = 0.0;
+  }
 }
 
 void Cell::rain_step(config_t &cfg) {
@@ -112,8 +115,11 @@ void Cell::rain_step(config_t &cfg) {
   if (is_drain) {
     return;
   }
+  double soaked_before = infiltrated_total;
   water_col_height += cfg.rain_intensity * cfg.dt;
   apply_infiltration(cfg);
+  double soaked_rate = (infiltrated_total - soaked_before) / cfg.dt;
+  runoff_rate = std::max(0.0, cfg.rain_intensity - soaked_rate);
 }
 
 void Cell::start_storm(double initial_saturation) {
@@ -122,8 +128,6 @@ void Cell::start_storm(double initial_saturation) {
   infiltrated_total = 0.0;
 }
 
-
-double Cell::get_saturation() { return soil_saturation; }
 
 double Cell::stable_dt(Grid &grid, const config_t *cfg, double alpha,
                        double dt_max) {
@@ -137,7 +141,7 @@ double Cell::stable_dt(Grid &grid, const config_t *cfg, double alpha,
                              b.height + b.water_col_height) -
                     std::max(a.height, b.height);
     if (h_flow > cfg->h_min) {
-      fastest = std::max(fastest, std::sqrt(cfg->gravity * h_flow) +
+      fastest = std::max(fastest, std::sqrt(GRAVITY * h_flow) +
                                       std::abs(q) / h_flow);
     }
   };
@@ -147,7 +151,7 @@ double Cell::stable_dt(Grid &grid, const config_t *cfg, double alpha,
       const Cell &cell = grid(row, col);
       // Eq. 14 uses the deepest water on the grid
       fastest = std::max(fastest,
-                         std::sqrt(cfg->gravity * cell.water_col_height));
+                         std::sqrt(GRAVITY * cell.water_col_height));
       if (col + 1 < cols) {
         check_edge(cell, grid(row, col + 1), cell.east_flow_rate);
       }
@@ -231,30 +235,32 @@ void Cell::water_flow_step(Grid &curr_grid, Grid &next_state_grid,
           curr_grid(row, col).water_col_height +
           (cfg->dt / cfg->cell_size) * net_water_flux;
 
-      // Concentration of sediment in the water in the cell
-      double c_here = curr_grid(row, col).concentration(cfg);
-      double sed_flux_east =
-          (q_east >= 0.0 || col + 1 >= cols)
-              ? (q_east * c_here)
-              : (q_east * curr_grid(row, col + 1).concentration(cfg));
+      for (int kind = 0; kind < CLASSES; kind++) {
+        // Concentration of sediment in the water in the cell
+        double c_here = curr_grid(row, col).concentration(kind, cfg);
+        double sed_flux_east =
+            (q_east >= 0.0 || col + 1 >= cols)
+                ? (q_east * c_here)
+                : (q_east * curr_grid(row, col + 1).concentration(kind, cfg));
 
-      double sed_flux_west =
-          (q_west >= 0.0 && col > 0)
-              ? (q_west * curr_grid(row, col - 1).concentration(cfg))
-              : (q_west * c_here);
-      double sed_flux_north =
-          (q_north >= 0.0 || row == 0)
-              ? (q_north * c_here)
-              : (q_north * curr_grid(row - 1, col).concentration(cfg));
-      double sed_flux_south =
-          (q_south >= 0.0 && row + 1 < rows)
-              ? (q_south * curr_grid(row + 1, col).concentration(cfg))
-              : (q_south * c_here);
-      double net_sed_mass =
-          (sed_flux_west - sed_flux_east + sed_flux_south - sed_flux_north) *
-          cfg->dt * cfg->cell_size;
-      next_state_grid(row, col).sediment_mass =
-          std::max(0.0, curr_grid(row, col).sediment_mass + net_sed_mass);
+        double sed_flux_west =
+            (q_west >= 0.0 && col > 0)
+                ? (q_west * curr_grid(row, col - 1).concentration(kind, cfg))
+                : (q_west * c_here);
+        double sed_flux_north =
+            (q_north >= 0.0 || row == 0)
+                ? (q_north * c_here)
+                : (q_north * curr_grid(row - 1, col).concentration(kind, cfg));
+        double sed_flux_south =
+            (q_south >= 0.0 && row + 1 < rows)
+                ? (q_south * curr_grid(row + 1, col).concentration(kind, cfg))
+                : (q_south * c_here);
+        double net_sed_mass =
+            (sed_flux_west - sed_flux_east + sed_flux_south - sed_flux_north) *
+            cfg->dt * cfg->cell_size;
+        next_state_grid(row, col).sediment[kind] =
+            std::max(0.0, curr_grid(row, col).sediment[kind] + net_sed_mass);
+      }
     }
   }
 }

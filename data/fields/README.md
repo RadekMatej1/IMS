@@ -118,7 +118,7 @@ What to expect:
 - Most of the outflow goes into the road ditch (about 60 % in the torrential storm on dry soil). The
   rest leaves through the east and south edges, and nothing leaves through the north and west edges.
 - The bare sandy loam west of the road has low Manning n and high erodibility, so it is where erosion
-  should be strongest once erosion is added.
+  should be strongest.
 - **Measure tests:** fill the ditch (remove its drain cells), add a grass strip above the road, or
   change the bare soil to a crop.
 
@@ -126,23 +126,54 @@ What to expect:
 
 ## Soil parameters
 
-| id | Name | Porosity | Manning n | d₅₀ [m] | K_s [m/s] | ψ [m] | τ_c [Pa] | K_r [s/m] | n of bare soil |
-|---|---|---|---|---|---|---|---|---|---|
-| 1 | loam_cereals | 0.463 | 0.080 | 2e-5 | 9.4e-7 | 0.0889 | 4 | 0.004 | 0.03 |
-| 3 | silt_loam_maize | 0.501 | 0.050 | 3e-5 | 1.8e-6 | 0.1668 | 3 | 0.008 | 0.03 |
-| 4 | silt_loam_grass | 0.501 | 0.240 | 3e-5 | 1.8e-6 | 0.1668 | 10 | 0.0005 | 0.03 |
-| 5 | sandy_loam_bare | 0.453 | 0.030 | 1e-4 | 3.0e-6 | 0.1101 | 2 | 0.012 | 0.03 |
-| 6 | clay_loam_cereals | 0.464 | 0.080 | 1e-5 | 2.8e-7 | 0.2088 | 5 | 0.003 | 0.03 |
-| 7 | loam_maize | 0.463 | 0.050 | 2e-5 | 9.4e-7 | 0.0889 | 3.5 | 0.006 | 0.03 |
-| 8 | loam_bare | 0.463 | 0.030 | 2e-5 | 9.4e-7 | 0.0889 | 3 | 0.010 | 0.03 |
-| 9 | asphalt | 0 | 0.013 | 0 | 0 | 0 | 1e6 | 0 | 0.013 |
+The tables below are copied from `soils.csv`. If they ever differ, `soils.csv` is right.
 
-**These values are placeholders, to be checked before use in the report:**
-- Porosity, K_s and ψ come from the Rawls, Brakensiek & Miller (1983) Green–Ampt table by soil
-  texture, written from memory.
-- Manning n comes from Engman (1986) overland-flow values, and the asphalt value from Chow (1959).
-- τ_c and K_r are rough WEPP cropland ranges (Elliot 1989; Flanagan & Nearing 1995).
-- d₅₀ is a typical grain size for the texture.
+Water and flow:
+
+| id | Name | Porosity | Manning n | n of bare soil | K_s [m/s] | ψ [m] |
+|---|---|---|---|---|---|---|
+| 1 | loam_cereals | 0.463 | 0.08 | 0.03 | 9.4e-07 | 0.0889 |
+| 3 | silt_loam_maize | 0.501 | 0.05 | 0.03 | 1.8e-06 | 0.1668 |
+| 4 | silt_loam_grass | 0.501 | 0.24 | 0.03 | 1.8e-06 | 0.1668 |
+| 5 | sandy_loam_bare | 0.453 | 0.03 | 0.03 | 3e-06 | 0.1101 |
+| 6 | clay_loam_cereals | 0.464 | 0.08 | 0.03 | 2.8e-07 | 0.2088 |
+| 7 | loam_maize | 0.463 | 0.05 | 0.03 | 9.4e-07 | 0.0889 |
+| 8 | loam_bare | 0.463 | 0.03 | 0.03 | 9.4e-07 | 0.0889 |
+| 9 | asphalt | 0 | 0.013 | 0.013 | 0 | 0 |
+
+Erosion and soil mix (clay, sand, organic matter and field capacity are parts, 0–1):
+
+| id | τ_c [Pa] | K_r [s/m] | K_i [kg s/m4] | Clay | Sand | Organic | Field capacity |
+|---|---|---|---|---|---|---|---|
+| 1 | 3.23 | 0.00609 | 4745050 | 0.18 | 0.42 | 0.02 | 0.27 |
+| 3 | 3.50 | 0.01357 | 5227050 | 0.15 | 0.2 | 0.02 | 0.33 |
+| 4 | 3.50 | 0.01357 | 5227050 | 0.15 | 0.2 | 0.03 | 0.33 |
+| 5 | 2.38 | 0.00929 | 5849625 | 0.1 | 0.65 | 0.015 | 0.21 |
+| 6 | 4.42 | 0.00534 | 4264800 | 0.34 | 0.32 | 0.02 | 0.32 |
+| 7 | 3.23 | 0.00609 | 4745050 | 0.18 | 0.42 | 0.02 | 0.27 |
+| 8 | 3.23 | 0.00609 | 4745050 | 0.18 | 0.42 | 0.02 | 0.27 |
+| 9 | 1e+06 | 0 | 0 | 0 | 0 | 0 | 0 |
+
+Plants and soil surface:
+
+| id | Leaf cover | Plant height [m] | Ground cover | Live roots [kg/m2] | Dead roots [kg/m2] | Days since tillage | Roughness [m] |
+|---|---|---|---|---|---|---|---|
+| 1 | 0.5 | 0.3 | 0.1 | 0.1 | 0.05 | 60 | 0.01 |
+| 3 | 0.3 | 0.5 | 0.05 | 0.05 | 0.05 | 40 | 0.01 |
+| 4 | 0.9 | 0.2 | 0.9 | 0.5 | 0.2 | 1000 | 0.006 |
+| 5 | 0 | 0 | 0 | 0 | 0.05 | 10 | 0.012 |
+| 6 | 0.5 | 0.3 | 0.1 | 0.1 | 0.05 | 60 | 0.01 |
+| 7 | 0.3 | 0.5 | 0.05 | 0.05 | 0.05 | 40 | 0.01 |
+| 8 | 0 | 0 | 0 | 0 | 0.05 | 10 | 0.012 |
+| 9 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+
+Where the values come from:
+- **Porosity, K_s, ψ:** Rawls, Brakensiek & Miller (1983). Loam and silt loam were checked in the paper, the
+  others were written from memory.
+- **Manning n:** Engman (1986) and, for asphalt, Chow (1959). Not checked yet. n of bare soil has no source.
+- **K_i, K_r, τ_c:** calculated from the soil mix with WEPP eq. 7.10.1–2 and 7.11.1–4 (very fine sand = 25 % of
+  the sand). Asphalt is set so that it never erodes.
+- **Soil mix, plants, roots, days and roughness:** guesses until there is a real field.
 
 ## Results so far
 
@@ -155,4 +186,4 @@ left the field:
 | valley | 0.51 | 0.66 |
 | l_field_road | 0.62 | 0.73 |
 
-The water balance error was 0.0000 % in every run. There is no erosion yet, so sediment out is 0.
+The water balance error was 0.0000 % in every run.

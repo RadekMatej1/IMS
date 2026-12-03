@@ -35,8 +35,10 @@ raster_t read_asc(const std::string &path);
 void write_asc(const std::string &path, const raster_t &raster);
 
 /* Reads soils.csv: one row per soil/surface id, columns matched by header name
- * (id, name, porosity, manning, granularity, K_s, suction_psi, critical_shear,
- * erodibility_kr, manning_soil), so their order does not matter
+ * (id, name, porosity, manning, K_s, suction_psi, critical_shear,
+ * erodibility_kr, manning_soil, erodibility_ki, canopy_cover, canopy_height,
+ * ground_cover, clay, sand, organic, field_capacity, roots_live, roots_dead,
+ * days_since_tillage, roughness), so their order does not matter
  * @returns map id -> soil parameters
  */
 std::map<int, soil_t> read_soils(const std::string &path);

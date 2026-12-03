@@ -227,12 +227,23 @@ std::map<int, soil_t> read_soils(const std::string &path) {
   size_t c_id = csv.column("id", path);
   size_t c_por = csv.column("porosity", path);
   size_t c_n = csv.column("manning", path);
-  size_t c_gran = csv.column("granularity", path);
   size_t c_ks = csv.column("K_s", path);
   size_t c_psi = csv.column("suction_psi", path);
   size_t c_tau = csv.column("critical_shear", path);
   size_t c_kr = csv.column("erodibility_kr", path);
   size_t c_ns = csv.column("manning_soil", path);
+  size_t c_ki = csv.column("erodibility_ki", path);
+  size_t c_cc = csv.column("canopy_cover", path);
+  size_t c_ch = csv.column("canopy_height", path);
+  size_t c_gc = csv.column("ground_cover", path);
+  size_t c_clay = csv.column("clay", path);
+  size_t c_sand = csv.column("sand", path);
+  size_t c_org = csv.column("organic", path);
+  size_t c_fc = csv.column("field_capacity", path);
+  size_t c_rl = csv.column("roots_live", path);
+  size_t c_rd = csv.column("roots_dead", path);
+  size_t c_days = csv.column("days_since_tillage", path);
+  size_t c_rr = csv.column("roughness", path);
 
   std::map<int, soil_t> soils;
   for (size_t i = 0; i < csv.rows.size(); i++) {
@@ -241,8 +252,11 @@ std::map<int, soil_t> read_soils(const std::string &path) {
     auto num = [&](size_t col) { return to_number(row[col], path, line); };
 
     int id = static_cast<int>(num(c_id));
-    soil_t s{num(c_por), num(c_n),   num(c_gran), num(c_ks),
-             num(c_psi), num(c_tau), num(c_kr),   num(c_ns)};
+    soil_t s{num(c_por), num(c_n),   num(c_ks),
+             num(c_psi), num(c_tau), num(c_kr),   num(c_ns),
+             num(c_ki),  num(c_cc),  num(c_ch),   num(c_gc),
+             num(c_clay), num(c_sand), num(c_org), num(c_fc),
+             num(c_rl),  num(c_rd),  num(c_days), num(c_rr)};
     if (s.porosity < 0.0 || s.porosity >= 1.0) {
       fail(path, line, "porosity must be in [0, 1)");
     }
@@ -252,10 +266,27 @@ std::map<int, soil_t> read_soils(const std::string &path) {
     if (s.manning_soil <= 0.0 || s.manning_soil > s.manning) {
       fail(path, line, "manning_soil must be > 0 and not above manning");
     }
-    if (s.granularity < 0.0 || s.K_s < 0.0 || s.suction_psi < 0.0 ||
-        s.critical_shear < 0.0 || s.erodibility_kr < 0.0) {
+    if (s.K_s < 0.0 || s.suction_psi < 0.0 ||
+        s.critical_shear < 0.0 || s.erodibility_kr < 0.0 ||
+        s.erodibility_ki < 0.0 || s.canopy_height < 0.0) {
       fail(path, line, "values must not be negative");
     }
+    if (s.canopy_cover < 0.0 || s.canopy_cover > 1.0 || s.ground_cover < 0.0 ||
+        s.ground_cover > 1.0) {
+      fail(path, line, "canopy_cover and ground_cover must be in [0, 1]");
+    }
+    if (s.clay < 0.0 || s.sand < 0.0 || s.clay + s.sand > 1.0) {
+      fail(path, line, "clay and sand must be >= 0 and together at most 1");
+    }
+    if (s.organic < 0.0 || s.organic > 1.0 || s.field_capacity < 0.0 ||
+        s.field_capacity > 1.0) {
+      fail(path, line, "organic and field_capacity must be in [0, 1]");
+    }
+    if (s.roots_live < 0.0 || s.roots_dead < 0.0 || s.days_since_tillage < 0.0 ||
+        s.roughness < 0.0) {
+      fail(path, line, "roots, days_since_tillage and roughness must not be negative");
+    }
+    prepare_soil(s);
     if (!soils.emplace(id, s).second) {
       fail(path, line, "id " + std::to_string(id) + " is listed twice");
     }
@@ -383,6 +414,33 @@ settings_t read_settings(const std::string &path) {
   return s;
 }
 
+namespace {
+
+/* Asphalt has no soil of its own (K_i = 0), but mud flows over it. It gets the
+ * average texture of the rest of the field, which decides how the mud moves
+ */
+void give_soil_to_hard_surfaces(field_t &f) {
+  double clay = 0.0, sand = 0.0;
+  long n = 0;
+  for (double id : f.soil.values) {
+    const soil_t &s = f.soils.at(static_cast<int>(id));
+    if (s.erodibility_ki > 0.0) {
+      clay += s.clay;
+      sand += s.sand;
+      n++;
+    }
+  }
+  for (auto &[id, s] : f.soils) {
+    if (s.erodibility_ki <= 0.0 && n > 0) {
+      s.clay = clay / n;
+      s.sand = sand / n;
+      prepare_soil(s);
+    }
+  }
+}
+
+} // namespace
+
 field_t read_field(const std::string &dir) {
   std::string d = dir;
   if (!d.empty() && d.back() != '/') {
@@ -431,6 +489,7 @@ field_t read_field(const std::string &dir) {
       }
     }
   }
+  give_soil_to_hard_surfaces(f);
   return f;
 }
 

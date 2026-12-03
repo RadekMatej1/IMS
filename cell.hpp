@@ -1,6 +1,5 @@
 #pragma once
 #include "type.hpp"
-#include <iostream>
 #include <sys/types.h>
 
 class Grid;
@@ -15,7 +14,9 @@ private:
                            // [-] = initial saturation * porosity (Green-Ampt)
   double infiltrated_total; // F: depth of water soaked in since the storm
                             // started [m] (Green-Ampt)
-  double sediment_mass;    // Mass of the sediment in the water column
+  double runoff_rate = 0.0; // Rain that did not soak in during this step [m/s]
+  double sediment[CLASSES] = {}; // Soil in the water column, one value per kind
+                                 // of piece [kg]
   double north_flow_rate;  // Flow rate on the north (top) of the cell, positive
                            // num indicates flow to the north ↑
   double east_flow_rate; // Flow rate on the east (right) of the cell, positive
@@ -40,7 +41,8 @@ private:
    */
   double calculate_flow(Cell *neighbour, bool north, config_t *cfg);
 
-  double concentration(config_t *cfg);
+  // Concentration of one kind of piece in the water [kg/m3]
+  double concentration(int kind, config_t *cfg);
 
   // Erosion helpers (implemented in erosion.cpp)
 
@@ -54,38 +56,59 @@ private:
   static flow_t flow_through(Grid &curr_grid, Grid &next_grid, uint row,
                              uint col, const config_t *cfg);
 
-  double grain_size(const config_t *cfg) const;
-
-  // Most soil the cell's water can carry [kg]
+  // Soil that fills the cell's water completely, for each kind of piece [kg]
   // @param tau - shear stress acting on the soil [Pa]
-  double full_load(const flow_t &flow, double tau, const config_t *cfg) const;
+  void full_load(const flow_t &flow, double tau, const config_t *cfg,
+                 double full[CLASSES]) const;
 
-  // Soil that drops in this step [kg]
-  double deposited_mass(double full_mass, const config_t *cfg) const;
+  // Soil of one kind that drops in this step [kg]
+  double deposited_mass(int kind, double full_mass, const config_t *cfg) const;
 
-  // Soil picked up in this step [kg]
-  double detached_mass(double full_mass, double tau, const config_t *cfg) const;
+  // Soil of all kinds together picked up by flowing water in this step [kg]
+  double detached_mass(double full_total, double tau, const config_t *cfg) const;
+
+  // Soil of one kind loosened by raindrops in this step [kg]
+  // @param sin_slope - sine of the slope angle of the ground
+  double rain_detached_mass(int kind, double sin_slope,
+                            const config_t *cfg) const;
+
+  // Soil above the bedrock [kg], more than this cannot be taken
+  double soil_left(const config_t *cfg) const;
+
+  // Moves soil of one kind from the ground into the water [kg],
+  // negative = back down
+  void move_to_water(int kind, double mass, const config_t *cfg);
+
+  // Sine of the slope angle of the ground at cell (row, col)
+  static double ground_sin_slope(Grid &grid, uint row, uint col,
+                                 const config_t *cfg);
 
   /* Erosion and deposition in this one cell
    * @param flow - water flowing through the cell
-   * @param eroded_kg, deposited_kg - totals, the cell adds its share
+   * @param sin_slope - sine of the slope angle of the ground
+   * @param tot - totals, the cell adds its share
    */
-  void erode_deposit(const flow_t &flow, const config_t *cfg,
-                     double &eroded_kg, double &deposited_kg);
+  void erode_deposit(const flow_t &flow, double sin_slope, const config_t *cfg,
+                     erosion_totals_t &tot);
 
 public:
-  // Constructor for the Cell, height, bedrock height and granularity must be
+  // Constructor for the Cell, height, bedrock height and soil type must be
   // set when creating, others are 0. drain = true makes it a drain cell
   Cell(double initial_height, double initial_bedrock, const soil_t *type,
        bool drain = false);
-
-  void get_water_col() { std::cout << water_col_height << "\n"; }
 
   double get_water() const { return water_col_height; } // [m]
 
   double get_height() const { return height; } // terrain [m a.s.l.]
 
-  double get_sediment() const { return sediment_mass; } // in the water [kg]
+  // All soil in the water [kg]
+  double get_sediment() const {
+    double sum = 0.0;
+    for (double mass : sediment) {
+      sum += mass;
+    }
+    return sum;
+  }
 
   double get_saturation() const { return soil_saturation; }
 
@@ -107,8 +130,6 @@ public:
    * Green-Ampt initial water content, and resets the infiltrated depth F to 0
    */
   void start_storm(double initial_saturation);
-
-  double get_saturation();
 
   double get_infiltrated() const { return infiltrated_total; }
 
@@ -133,6 +154,5 @@ public:
    * @param next_grid - state after the flow step (new flows, water, sediment)
    */
   static void erosion_step(Grid &curr_grid, Grid &next_grid,
-                           const config_t *cfg, double &eroded_kg,
-                           double &deposited_kg);
+                           const config_t *cfg, erosion_totals_t &tot);
 };
