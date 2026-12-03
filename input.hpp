@@ -36,7 +36,7 @@ void write_asc(const std::string &path, const raster_t &raster);
 
 /* Reads soils.csv: one row per soil/surface id, columns matched by header name
  * (id, name, porosity, manning, granularity, K_s, suction_psi, critical_shear,
- * erodibility_kr), so their order does not matter
+ * erodibility_kr, manning_soil), so their order does not matter
  * @returns map id -> soil parameters
  */
 std::map<int, soil_t> read_soils(const std::string &path);
@@ -52,6 +52,9 @@ struct storm_t {
   double intensity_at(double t) const;
   // Time when the last interval ends [s]
   double end_s() const;
+  // First time after t when the rain starts, stops or changes [s];
+  // infinity if it does not change any more
+  double next_change(double t) const;
   // Total rain depth of the storm [mm]
   double total_mm() const;
 };
@@ -64,7 +67,8 @@ storm_t read_storm(const std::string &path);
 // Run settings (data/settings/*.txt)
 struct settings_t {
   std::string name;               // file it was read from
-  double dt_s = 0.1;              // time step [s]
+  double alpha = 0.5;             // time step safety factor (Bates eq. 14)
+  double dt_max_s = 0.5;          // longest allowed time step [s]
   double output_every_min = 5.0;  // summary output interval [min]
   double after_storm_min = 90.0;  // simulated time after the rain ends [min]
   double initial_saturation = 0.0; // soil wetness at storm start (0-1)

@@ -3,6 +3,7 @@
 #include <cctype>
 #include <cmath>
 #include <fstream>
+#include <limits>
 #include <sstream>
 #include <stdexcept>
 
@@ -231,6 +232,7 @@ std::map<int, soil_t> read_soils(const std::string &path) {
   size_t c_psi = csv.column("suction_psi", path);
   size_t c_tau = csv.column("critical_shear", path);
   size_t c_kr = csv.column("erodibility_kr", path);
+  size_t c_ns = csv.column("manning_soil", path);
 
   std::map<int, soil_t> soils;
   for (size_t i = 0; i < csv.rows.size(); i++) {
@@ -240,12 +242,15 @@ std::map<int, soil_t> read_soils(const std::string &path) {
 
     int id = static_cast<int>(num(c_id));
     soil_t s{num(c_por), num(c_n),   num(c_gran), num(c_ks),
-             num(c_psi), num(c_tau), num(c_kr)};
+             num(c_psi), num(c_tau), num(c_kr),   num(c_ns)};
     if (s.porosity < 0.0 || s.porosity >= 1.0) {
       fail(path, line, "porosity must be in [0, 1)");
     }
     if (s.manning <= 0.0) {
       fail(path, line, "manning must be > 0");
+    }
+    if (s.manning_soil <= 0.0 || s.manning_soil > s.manning) {
+      fail(path, line, "manning_soil must be > 0 and not above manning");
     }
     if (s.granularity < 0.0 || s.K_s < 0.0 || s.suction_psi < 0.0 ||
         s.critical_shear < 0.0 || s.erodibility_kr < 0.0) {
@@ -272,6 +277,19 @@ double storm_t::intensity_at(double t) const {
 
 double storm_t::end_s() const {
   return t_end_s.empty() ? 0.0 : t_end_s.back();
+}
+
+double storm_t::next_change(double t) const {
+  double next = std::numeric_limits<double>::infinity();
+  for (size_t i = 0; i < t_start_s.size(); i++) {
+    if (t_start_s[i] > t) {
+      next = std::min(next, t_start_s[i]);
+    }
+    if (t_end_s[i] > t) {
+      next = std::min(next, t_end_s[i]);
+    }
+  }
+  return next;
 }
 
 double storm_t::total_mm() const {
@@ -319,7 +337,8 @@ settings_t read_settings(const std::string &path) {
   settings_t s;
   s.name = path;
   std::map<std::string, double *> keys = {
-      {"dt_s", &s.dt_s},
+      {"alpha", &s.alpha},
+      {"dt_max_s", &s.dt_max_s},
       {"output_every_min", &s.output_every_min},
       {"after_storm_min", &s.after_storm_min},
       {"initial_saturation", &s.initial_saturation},
@@ -347,8 +366,13 @@ settings_t read_settings(const std::string &path) {
     *it->second = to_number(t.substr(eq + 1), path, n);
   }
 
-  if (s.dt_s <= 0.0 || s.output_every_min <= 0.0 || s.after_storm_min < 0.0) {
-    fail(path, 0, "dt_s and output_every_min must be > 0, after_storm_min >= 0");
+  if (s.alpha <= 0.0 || s.alpha > 1.0) {
+    fail(path, 0, "alpha must be > 0 and at most 1 (Bates uses 0.2 to 0.7)");
+  }
+  if (s.dt_max_s <= 0.0 || s.output_every_min <= 0.0 ||
+      s.after_storm_min < 0.0) {
+    fail(path, 0,
+         "dt_max_s and output_every_min must be > 0, after_storm_min >= 0");
   }
   if (s.initial_saturation < 0.0 || s.initial_saturation > 1.0) {
     fail(path, 0, "initial_saturation must be in [0, 1]");

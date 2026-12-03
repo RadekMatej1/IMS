@@ -1,2 +1,2 @@
-id,name,porosity,manning,granularity,K_s,suction_psi,critical_shear,erodibility_kr
-1,loam_cereals,0.463,0.08,2e-05,9.4e-07,0.0889,4,0.004
+id,name,porosity,manning,granularity,K_s,suction_psi,critical_shear,erodibility_kr,manning_soil
+1,loam_cereals,0.463,0.08,2e-05,9.4e-07,0.0889,4,0.004,0.03

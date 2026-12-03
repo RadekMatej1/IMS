@@ -87,18 +87,17 @@ void time_step(Grid &current, Grid &next, config_t &cfg, totals_t &tot) {
 
 
 void print_run_info(const field_t &field, const storm_t &storm,
-                    const settings_t &set, Grid &grid, uint field_cells,
-                    long n_steps) {
+                    const settings_t &set, Grid &grid, uint field_cells) {
   double cell_size = field.dem.cell_size;
   std::printf("field    %s: %u x %u cells of %.2f m, %u field cells (%.2f ha)\n",
               field.name.c_str(), grid.get_cols(), grid.get_rows(), cell_size,
               field_cells, field_cells * cell_size * cell_size / 1e4);
   std::printf("storm    %s: %.1f mm in %.0f min\n", storm.name.c_str(),
               storm.total_mm(), storm.end_s() / 60.0);
-  std::printf("settings %s: dt %.3g s, initial saturation %.2f, erosion %s, "
-              "%ld steps\n\n",
-              set.name.c_str(), set.dt_s, set.initial_saturation,
-              set.erosion != 0.0 ? "on" : "off", n_steps);
+  std::printf("settings %s: alpha %.2g, longest step %.3g s, initial saturation "
+              "%.2f, erosion %s\n\n",
+              set.name.c_str(), set.alpha, set.dt_max_s,
+              set.initial_saturation, set.erosion != 0.0 ? "on" : "off");
   std::printf("%7s %10s %10s %10s %10s %10s %9s %9s | %10s %10s %10s %10s "
               "%9s, %s\n",
               "t[min]", "rain[mm/h]", "rain[m3]", "surf[m3]", "soil[m3]",
@@ -207,7 +206,7 @@ void write_maps(const field_t &field, const storm_t &storm,
 
 void run(const field_t &field, const storm_t &storm, const settings_t &set) {
   config_t cfg{.cell_size = field.dem.cell_size,
-               .dt = set.dt_s,
+               .dt = set.dt_max_s,
                .h_min = set.h_min,
                .rain_intensity = 0.0};
   cfg.erosion = set.erosion != 0.0;
@@ -220,28 +219,51 @@ void run(const field_t &field, const storm_t &storm, const settings_t &set) {
   uint field_cells = count_field_cells(current);
 
   double t_end = storm.end_s() + set.after_storm_min * 60.0;
-  long n_steps = std::lround(t_end / cfg.dt);
-  long output_every =
-      std::max(1L, std::lround(set.output_every_min * 60.0 / cfg.dt));
+  double output_every = set.output_every_min * 60.0;
 
   totals_t tot;
-  print_run_info(field, storm, set, current, field_cells, n_steps);
+  print_run_info(field, storm, set, current, field_cells);
   cfg.rain_intensity = storm.intensity_at(0.0);
   print_summary(0.0, cfg, current, tot);
 
-  for (long step = 1; step <= n_steps; step++) {
-    // Rain in the middle of the step, so a step that starts exactly on an
-    // interval boundary takes the right interval
-    double t_mid = (step - 0.5) * cfg.dt;
-    cfg.rain_intensity = storm.intensity_at(t_mid);
-    tot.rain_in += cfg.rain_intensity * cfg.dt * cell_area * field_cells;
+  double t = 0.0;
+  long steps = 0;
+  long outputs = 1; // number of the next table row
+  double smallest_dt = set.dt_max_s;
+  while (t < t_end) {
+    double dt = Cell::stable_dt(current, &cfg, set.alpha, set.dt_max_s);
+    smallest_dt = std::min(smallest_dt, dt);
+
+    // Steps must end exactly at the next table row, rain change or the end.
+    // If the event is less than 2 steps away, split the rest in two, so no
+    // tiny step is left over
+    double next_output = std::min(outputs * output_every, t_end);
+    double event = std::min(next_output, storm.next_change(t));
+    double left = event - t;
+    bool at_event = left <= dt;
+    if (at_event) {
+      dt = left;
+    } else if (left < 2.0 * dt) {
+      dt = 0.5 * left;
+    }
+    cfg.dt = dt;
+
+    // The rain does not change inside a step, its middle is always inside the
+    // right interval
+    cfg.rain_intensity = storm.intensity_at(t + 0.5 * dt);
+    tot.rain_in += cfg.rain_intensity * dt * cell_area * field_cells;
 
     time_step(current, next, cfg, tot);
+    steps++;
+    t = at_event ? event : t + dt; // land on the event exactly
 
-    if (step % output_every == 0 || step == n_steps) {
-      print_summary(step * cfg.dt, cfg, current, tot);
+    if (t >= next_output) {
+      print_summary(t, cfg, current, tot);
+      outputs++;
     }
   }
+  std::printf("\n%ld time steps, smallest %.3g s, average %.3g s\n", steps,
+              smallest_dt, t_end / steps);
 
   // Terrain change [mm] = height now - height at the start
   raster_t dz_mm = field.dem;

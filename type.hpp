@@ -25,6 +25,8 @@ struct soil_t {
   double suction_psi;    // Capillary suction [m] (table value)
   double critical_shear; // tau_c [Pa] (table value)
   double erodibility_kr; // K_r [s/m] (table value)
+  double manning_soil;   // Manning of the bare soil without plants (table
+                         // value), same as manning if there are no plants
   double bulk_density() const { return 2650.0 * (1.0 - porosity); }
 };
 

@@ -1,6 +1,6 @@
-id,name,porosity,manning,granularity,K_s,suction_psi,critical_shear,erodibility_kr
-1,loam_cereals,0.463,0.08,2e-05,9.4e-07,0.0889,4,0.004
-5,sandy_loam_bare,0.453,0.03,0.0001,3e-06,0.1101,2,0.012
-6,clay_loam_cereals,0.464,0.08,1e-05,2.8e-07,0.2088,5,0.003
-8,loam_bare,0.463,0.03,2e-05,9.4e-07,0.0889,3,0.01
-9,asphalt,0,0.013,0,0,0,1e+06,0
+id,name,porosity,manning,granularity,K_s,suction_psi,critical_shear,erodibility_kr,manning_soil
+1,loam_cereals,0.463,0.08,2e-05,9.4e-07,0.0889,4,0.004,0.03
+5,sandy_loam_bare,0.453,0.03,0.0001,3e-06,0.1101,2,0.012,0.03
+6,clay_loam_cereals,0.464,0.08,1e-05,2.8e-07,0.2088,5,0.003,0.03
+8,loam_bare,0.463,0.03,2e-05,9.4e-07,0.0889,3,0.01,0.03
+9,asphalt,0,0.013,0,0,0,1e+06,0,0.013

@@ -1,6 +1,7 @@
 #pragma once
 #include "type.hpp"
 #include <iostream>
+#include <sys/types.h>
 
 class Grid;
 
@@ -41,12 +42,35 @@ private:
 
   double concentration(config_t *cfg);
 
-  /* Erosion and deposition in this one cell (implemented in erosion.cpp)
-   * @param u - speed of the water flowing through the cell [m/s]
-   * @param flow_depth - depth of that flowing water [m]
+  // Erosion helpers (implemented in erosion.cpp)
+
+  // Water flowing through a cell
+  struct flow_t {
+    double speed = 0.0; // [m/s]
+    double depth = 0.0; // [m]
+  };
+
+  // Speed and depth of the water flowing through cell (row, col)
+  static flow_t flow_through(Grid &curr_grid, Grid &next_grid, uint row,
+                             uint col, const config_t *cfg);
+
+  double grain_size(const config_t *cfg) const;
+
+  // Most soil the cell's water can carry [kg]
+  // @param tau - shear stress acting on the soil [Pa]
+  double full_load(const flow_t &flow, double tau, const config_t *cfg) const;
+
+  // Soil that drops in this step [kg]
+  double deposited_mass(double full_mass, const config_t *cfg) const;
+
+  // Soil picked up in this step [kg]
+  double detached_mass(double full_mass, double tau, const config_t *cfg) const;
+
+  /* Erosion and deposition in this one cell
+   * @param flow - water flowing through the cell
    * @param eroded_kg, deposited_kg - totals, the cell adds its share
    */
-  void erode_deposit(double u, double flow_depth, const config_t *cfg,
+  void erode_deposit(const flow_t &flow, const config_t *cfg,
                      double &eroded_kg, double &deposited_kg);
 
 public:
@@ -93,6 +117,14 @@ public:
    * sediment into next_state_grid
    */
   static void water_flow_step(Grid &curr_grid, Grid &next_state_grid, config_t *cfg);
+
+  /* Largest safe time step, Bates 2010 eq. 14: alpha * dx / wave speed, for the
+   * fastest place on the grid. Our addition: the speed of the water itself is
+   * added to the wave speed, because our slopes are steeper than in the paper
+   * @returns time step [s], at most dt_max (reached when the grid is dry)
+   */
+  static double stable_dt(Grid &grid, const config_t *cfg, double alpha,
+                          double dt_max);
 
   /* Water erodes and deposits soil in every cell (implemented in erosion.cpp).
    * Run after water_flow_step, before the grids are swapped. Changes cell

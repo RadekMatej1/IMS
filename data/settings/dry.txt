@@ -1,5 +1,6 @@
 # Run settings: key = value, '#' starts a comment. Units in the key names.
-dt_s               = 0.1    # time step [s] (fixed for now, see PROJECT.md 3.4)
+alpha              = 0.5    # time step safety factor, 0.2-0.7 (Bates 2010 eq. 14)
+dt_max_s           = 0.5    # longest allowed time step [s]
 output_every_min   = 5      # print a summary line this often [min]
 after_storm_min    = 90     # keep simulating this long after the rain stops [min]
 initial_saturation = 0.2    # soil wetness at the start of the storm (0-1)

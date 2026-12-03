@@ -1,4 +1,4 @@
-id,name,porosity,manning,granularity,K_s,suction_psi,critical_shear,erodibility_kr
-3,silt_loam_maize,0.501,0.05,3e-05,1.8e-06,0.1668,3,0.008
-4,silt_loam_grass,0.501,0.24,3e-05,1.8e-06,0.1668,10,0.0005
-7,loam_maize,0.463,0.05,2e-05,9.4e-07,0.0889,3.5,0.006
+id,name,porosity,manning,granularity,K_s,suction_psi,critical_shear,erodibility_kr,manning_soil
+3,silt_loam_maize,0.501,0.05,3e-05,1.8e-06,0.1668,3,0.008,0.03
+4,silt_loam_grass,0.501,0.24,3e-05,1.8e-06,0.1668,10,0.0005,0.03
+7,loam_maize,0.463,0.05,2e-05,9.4e-07,0.0889,3.5,0.006,0.03

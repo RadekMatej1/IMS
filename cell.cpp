@@ -66,10 +66,14 @@ double Cell::calculate_flow(Cell *neighbour, bool north, config_t *cfg) {
 
     double numerator = flow - (cfg->gravity * h_flow * cfg->dt *
                                (height_dif / cfg->cell_size));
-    double denominator =
-        1.0 + (cfg->gravity * h_flow * cfg->dt * std::pow(rough_mean, 2.0) *
-               (std::abs(flow) / std::pow(h_flow, 10.0/3.0)));
-    return numerator / denominator;
+    // Bates 2010 eq. 11 takes |q| in the friction from the old flow. Water that
+    // has just started moving has no old flow, so it would get no friction in
+    // that step. We use the new flow instead: q = numerator / (1 + b |q|),
+    // a quadratic equation solved for q. Steady flow is the same in both
+    double b = cfg->gravity * h_flow * cfg->dt * std::pow(rough_mean, 2.0) /
+               std::pow(h_flow, 10.0 / 3.0);
+    return 2.0 * numerator /
+           (1.0 + std::sqrt(1.0 + 4.0 * b * std::abs(numerator)));
   }
   return 0.0;
 }
@@ -120,6 +124,43 @@ void Cell::start_storm(double initial_saturation) {
 
 
 double Cell::get_saturation() { return soil_saturation; }
+
+double Cell::stable_dt(Grid &grid, const config_t *cfg, double alpha,
+                       double dt_max) {
+  uint rows = grid.get_rows();
+  uint cols = grid.get_cols();
+  double fastest = 0.0; // [m/s]
+
+  // Speed on the edge between two cells: wave speed sqrt(g h) + water speed
+  auto check_edge = [&](const Cell &a, const Cell &b, double q) {
+    double h_flow = std::max(a.height + a.water_col_height,
+                             b.height + b.water_col_height) -
+                    std::max(a.height, b.height);
+    if (h_flow > cfg->h_min) {
+      fastest = std::max(fastest, std::sqrt(cfg->gravity * h_flow) +
+                                      std::abs(q) / h_flow);
+    }
+  };
+
+  for (uint row = 0; row < rows; row++) {
+    for (uint col = 0; col < cols; col++) {
+      const Cell &cell = grid(row, col);
+      // Eq. 14 uses the deepest water on the grid
+      fastest = std::max(fastest,
+                         std::sqrt(cfg->gravity * cell.water_col_height));
+      if (col + 1 < cols) {
+        check_edge(cell, grid(row, col + 1), cell.east_flow_rate);
+      }
+      if (row > 0) {
+        check_edge(cell, grid(row - 1, col), cell.north_flow_rate);
+      }
+    }
+  }
+  if (fastest <= 0.0) {
+    return dt_max;
+  }
+  return std::min(dt_max, alpha * cfg->cell_size / fastest);
+}
 
 void Cell::water_flow_step(Grid &curr_grid, Grid &next_state_grid,
                            config_t *cfg) {

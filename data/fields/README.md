@@ -126,16 +126,16 @@ What to expect:
 
 ## Soil parameters
 
-| id | Name | Porosity | Manning n | d₅₀ [m] | K_s [m/s] | ψ [m] | τ_c [Pa] | K_r [s/m] |
-|---|---|---|---|---|---|---|---|---|
-| 1 | loam_cereals | 0.463 | 0.080 | 2e-5 | 9.4e-7 | 0.0889 | 4 | 0.004 |
-| 3 | silt_loam_maize | 0.501 | 0.050 | 3e-5 | 1.8e-6 | 0.1668 | 3 | 0.008 |
-| 4 | silt_loam_grass | 0.501 | 0.240 | 3e-5 | 1.8e-6 | 0.1668 | 10 | 0.0005 |
-| 5 | sandy_loam_bare | 0.453 | 0.030 | 1e-4 | 3.0e-6 | 0.1101 | 2 | 0.012 |
-| 6 | clay_loam_cereals | 0.464 | 0.080 | 1e-5 | 2.8e-7 | 0.2088 | 5 | 0.003 |
-| 7 | loam_maize | 0.463 | 0.050 | 2e-5 | 9.4e-7 | 0.0889 | 3.5 | 0.006 |
-| 8 | loam_bare | 0.463 | 0.030 | 2e-5 | 9.4e-7 | 0.0889 | 3 | 0.010 |
-| 9 | asphalt | 0 | 0.013 | 0 | 0 | 0 | 1e6 | 0 |
+| id | Name | Porosity | Manning n | d₅₀ [m] | K_s [m/s] | ψ [m] | τ_c [Pa] | K_r [s/m] | n of bare soil |
+|---|---|---|---|---|---|---|---|---|---|
+| 1 | loam_cereals | 0.463 | 0.080 | 2e-5 | 9.4e-7 | 0.0889 | 4 | 0.004 | 0.03 |
+| 3 | silt_loam_maize | 0.501 | 0.050 | 3e-5 | 1.8e-6 | 0.1668 | 3 | 0.008 | 0.03 |
+| 4 | silt_loam_grass | 0.501 | 0.240 | 3e-5 | 1.8e-6 | 0.1668 | 10 | 0.0005 | 0.03 |
+| 5 | sandy_loam_bare | 0.453 | 0.030 | 1e-4 | 3.0e-6 | 0.1101 | 2 | 0.012 | 0.03 |
+| 6 | clay_loam_cereals | 0.464 | 0.080 | 1e-5 | 2.8e-7 | 0.2088 | 5 | 0.003 | 0.03 |
+| 7 | loam_maize | 0.463 | 0.050 | 2e-5 | 9.4e-7 | 0.0889 | 3.5 | 0.006 | 0.03 |
+| 8 | loam_bare | 0.463 | 0.030 | 2e-5 | 9.4e-7 | 0.0889 | 3 | 0.010 | 0.03 |
+| 9 | asphalt | 0 | 0.013 | 0 | 0 | 0 | 1e6 | 0 | 0.013 |
 
 **These values are placeholders, to be checked before use in the report:**
 - Porosity, K_s and ψ come from the Rawls, Brakensiek & Miller (1983) Green–Ampt table by soil
